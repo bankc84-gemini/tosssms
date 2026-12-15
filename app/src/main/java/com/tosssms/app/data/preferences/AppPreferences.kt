@@ -1,0 +1,41 @@
+package com.tosssms.app.data.preferences
+
+import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/**
+ * 전역 마스터 스위치 및 앱 설정 저장소.
+ */
+class AppPreferences(context: Context) {
+    private val prefs: SharedPreferences =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    private val _masterEnabled = MutableStateFlow(prefs.getBoolean(KEY_MASTER_ENABLED, true))
+    val masterEnabled: StateFlow<Boolean> = _masterEnabled.asStateFlow()
+
+    private val _notifyOnFailure = MutableStateFlow(prefs.getBoolean(KEY_NOTIFY_ON_FAILURE, true))
+    val notifyOnFailure: StateFlow<Boolean> = _notifyOnFailure.asStateFlow()
+
+    fun isMasterEnabled(): Boolean = prefs.getBoolean(KEY_MASTER_ENABLED, true)
+
+    fun setMasterEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_MASTER_ENABLED, enabled).apply()
+        _masterEnabled.value = enabled
+    }
+
+    fun isNotifyOnFailure(): Boolean = prefs.getBoolean(KEY_NOTIFY_ON_FAILURE, true)
+
+    fun setNotifyOnFailure(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NOTIFY_ON_FAILURE, enabled).apply()
+        _notifyOnFailure.value = enabled
+    }
+
+    companion object {
+        private const val PREFS_NAME = "tosssms_prefs"
+        private const val KEY_MASTER_ENABLED = "master_enabled"
+        private const val KEY_NOTIFY_ON_FAILURE = "notify_on_failure"
+    }
+}

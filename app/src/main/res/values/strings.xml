@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TossSMS 전달기</string>
+    <string name="notification_channel_failures_name">SMS 전달 실패 알림</string>
+    <string name="notification_channel_failures_desc">SMS 자동 전달이 실패했을 때 즉시 알림을 표시합니다.</string>
+</resources>

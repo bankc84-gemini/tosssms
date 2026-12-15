@@ -1,0 +1,636 @@
+package com.tosssms.app.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Rule
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.tosssms.app.data.local.ForwardRuleEntity
+import com.tosssms.app.data.model.KeywordMatchMode
+import com.tosssms.app.data.model.SenderMatchType
+import com.tosssms.app.domain.FilterEngine
+import com.tosssms.app.ui.theme.StatusColors
+import com.tosssms.app.util.SimSlotInfo
+
+@Composable
+fun RulesScreen(
+    rules: List<ForwardRuleEntity>,
+    activeSims: List<SimSlotInfo>,
+    onSaveRule: (ForwardRuleEntity) -> Unit,
+    onToggleRule: (Long, Boolean) -> Unit,
+    onDuplicateRule: (ForwardRuleEntity) -> Unit,
+    onDeleteRule: (ForwardRuleEntity) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var editingRule by remember { mutableStateOf<ForwardRuleEntity?>(null) }
+    var showTestDialog by remember { mutableStateOf(false) }
+    var deletingRule by remember { mutableStateOf<ForwardRuleEntity?>(null) }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    editingRule = ForwardRuleEntity(
+                        name = "",
+                        targetNumbers = ""
+                    )
+                }
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "규칙 추가")
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "필터 규칙 (${rules.size}개)",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                OutlinedButton(
+                    onClick = { showTestDialog = true },
+                    enabled = rules.isNotEmpty()
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.BugReport,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("규칙 테스트")
+                }
+            }
+
+            if (rules.isEmpty()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(32.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Rule,
+                        contentDescription = null,
+                        modifier = Modifier.size(56.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = "등록된 전달 규칙이 없습니다.",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "우측 하단 + 버튼을 눌러 전달할 번호와 필터 조건을 설정하세요.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(
+                        onClick = {
+                            editingRule = ForwardRuleEntity(name = "", targetNumbers = "")
+                        }
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("첫 규칙 만들기")
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 88.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(rules, key = { it.id }) { rule ->
+                        RuleCard(
+                            rule = rule,
+                            onToggle = { onToggleRule(rule.id, it) },
+                            onEdit = { editingRule = rule },
+                            onDuplicate = { onDuplicateRule(rule) },
+                            onDelete = { deletingRule = rule }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    editingRule?.let { targetRule ->
+        RuleEditorDialog(
+            initialRule = targetRule,
+            activeSims = activeSims,
+            onDismiss = { editingRule = null },
+            onConfirm = { saved ->
+                onSaveRule(saved)
+                editingRule = null
+            }
+        )
+    }
+
+    if (showTestDialog) {
+        RuleTestDialog(
+            rules = rules,
+            onDismiss = { showTestDialog = false }
+        )
+    }
+
+    deletingRule?.let { rule ->
+        AlertDialog(
+            onDismissRequest = { deletingRule = null },
+            title = { Text("규칙 삭제") },
+            text = { Text("'${rule.name}' 규칙을 삭제할까요? 기존 전달 내역은 유지됩니다.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDeleteRule(rule)
+                        deletingRule = null
+                    }
+                ) {
+                    Text("삭제", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingRule = null }) {
+                    Text("취소")
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun RuleCard(
+    rule: ForwardRuleEntity,
+    onToggle: (Boolean) -> Unit,
+    onEdit: () -> Unit,
+    onDuplicate: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val targets = remember(rule.targetNumbers) { FilterEngine.parseTargetNumbers(rule.targetNumbers) }
+
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = if (rule.enabled) {
+                MaterialTheme.colorScheme.surface
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+            }
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = rule.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "전달 대상: ${targets.joinToString(", ").ifEmpty { "(미지정)" }}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Switch(
+                    checked = rule.enabled,
+                    onCheckedChange = onToggle
+                )
+            }
+
+            HorizontalDivider()
+
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val senderSummary = when (rule.senderMatchType) {
+                    SenderMatchType.ALL -> "발신자: 전체"
+                    else -> "발신자(${rule.senderMatchType.label}): ${rule.senderPattern}"
+                }
+                Text(senderSummary, style = MaterialTheme.typography.bodySmall)
+
+                if (rule.includeKeywords.isNotBlank()) {
+                    Text(
+                        text = "포함 키워드(${rule.keywordMatchMode.name}): ${rule.includeKeywords}",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                if (rule.excludeKeywords.isNotBlank()) {
+                    Text(
+                        text = "제외 키워드: ${rule.excludeKeywords}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+                if (rule.regexPattern.isNotBlank()) {
+                    Text(
+                        text = "정규식: ${rule.regexPattern}",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                IconButton(onClick = onEdit) {
+                    Icon(Icons.Default.Edit, contentDescription = "수정")
+                }
+                IconButton(onClick = onDuplicate) {
+                    Icon(Icons.Default.ContentCopy, contentDescription = "복사")
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = "삭제",
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RuleEditorDialog(
+    initialRule: ForwardRuleEntity,
+    activeSims: List<SimSlotInfo>,
+    onDismiss: () -> Unit,
+    onConfirm: (ForwardRuleEntity) -> Unit
+) {
+    var name by remember { mutableStateOf(initialRule.name) }
+    var targetNumbers by remember { mutableStateOf(initialRule.targetNumbers) }
+    var senderMatchType by remember { mutableStateOf(initialRule.senderMatchType) }
+    var senderPattern by remember { mutableStateOf(initialRule.senderPattern) }
+    var includeKeywords by remember { mutableStateOf(initialRule.includeKeywords) }
+    var keywordMatchMode by remember { mutableStateOf(initialRule.keywordMatchMode) }
+    var excludeKeywords by remember { mutableStateOf(initialRule.excludeKeywords) }
+    var regexPattern by remember { mutableStateOf(initialRule.regexPattern) }
+    var ignoreCase by remember { mutableStateOf(initialRule.ignoreCase) }
+    var preventLoop by remember { mutableStateOf(initialRule.preventLoop) }
+    var template by remember { mutableStateOf(initialRule.messageTemplate) }
+    var subscriptionId by remember { mutableIntStateOf(initialRule.subscriptionId) }
+
+    val parsedTargets = FilterEngine.parseTargetNumbers(targetNumbers)
+    val regexValid = FilterEngine.isValidRegex(regexPattern)
+    val senderPatternValid = senderMatchType == SenderMatchType.ALL || senderPattern.isNotBlank()
+    val canSave = name.isNotBlank() && parsedTargets.isNotEmpty() && regexValid && senderPatternValid
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = if (initialRule.id == 0L) "새 필터 규칙 추가" else "필터 규칙 수정",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("규칙 이름 *") },
+                    placeholder = { Text("예: 카드 결제 / 인증번호 전달") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = targetNumbers,
+                    onValueChange = { targetNumbers = it },
+                    label = { Text("전달받을 전화번호 * (쉼표로 여러 개 입력)") },
+                    placeholder = { Text("예: 010-1234-5678, 010-9876-5432") },
+                    isError = targetNumbers.isNotBlank() && parsedTargets.isEmpty(),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Text(
+                    text = "발신자 번호 조건",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SenderMatchType.entries.forEach { type ->
+                        FilterChip(
+                            selected = senderMatchType == type,
+                            onClick = { senderMatchType = type },
+                            label = { Text(type.label) }
+                        )
+                    }
+                }
+
+                if (senderMatchType != SenderMatchType.ALL) {
+                    OutlinedTextField(
+                        value = senderPattern,
+                        onValueChange = { senderPattern = it },
+                        label = { Text("발신자 번호/문자열 *") },
+                        placeholder = { Text("예: 1588, 01012345678, KB국민") },
+                        isError = senderPattern.isBlank(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                OutlinedTextField(
+                    value = includeKeywords,
+                    onValueChange = { includeKeywords = it },
+                    label = { Text("본문 포함 키워드 (쉼표 구분, 비우면 전체)") },
+                    placeholder = { Text("예: 인증번호, 승인, 입금") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                if (includeKeywords.isNotBlank()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        KeywordMatchMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = keywordMatchMode == mode,
+                                onClick = { keywordMatchMode = mode },
+                                label = { Text(mode.label) }
+                            )
+                        }
+                    }
+                }
+
+                OutlinedTextField(
+                    value = excludeKeywords,
+                    onValueChange = { excludeKeywords = it },
+                    label = { Text("제외 키워드 (쉼표 구분)") },
+                    placeholder = { Text("예: [광고], 무료거부, 스팸") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = regexPattern,
+                    onValueChange = { regexPattern = it },
+                    label = { Text("정규표현식 패턴 (선택)") },
+                    placeholder = { Text("예: \\b\\d{6}\\b") },
+                    isError = !regexValid,
+                    supportingText = if (!regexValid) {
+                        { Text("정규표현식 문법 오류가 있습니다.") }
+                    } else null,
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("영문 대소문자 구분 안 함", style = MaterialTheme.typography.bodyMedium)
+                    Switch(checked = ignoreCase, onCheckedChange = { ignoreCase = it })
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("무한 루프 방지", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            text = "전달 대상 번호에서 온 문자나 이미 전달된 문자는 제외",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(checked = preventLoop, onCheckedChange = { preventLoop = it })
+                }
+
+                if (activeSims.size > 1) {
+                    Text(
+                        text = "발신 SIM 선택 (듀얼 SIM)",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = subscriptionId == ForwardRuleEntity.SUBSCRIPTION_AUTO,
+                            onClick = { subscriptionId = ForwardRuleEntity.SUBSCRIPTION_AUTO },
+                            label = { Text("수신된 SIM 따라가기") }
+                        )
+                        activeSims.forEach { sim ->
+                            FilterChip(
+                                selected = subscriptionId == sim.subscriptionId,
+                                onClick = { subscriptionId = sim.subscriptionId },
+                                label = { Text("${sim.displayName} (${sim.carrierName})") }
+                            )
+                        }
+                    }
+                }
+
+                OutlinedTextField(
+                    value = template,
+                    onValueChange = { template = it },
+                    label = { Text("전달 메시지 형식") },
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("{sender}" to "발신번호", "{body}" to "본문", "{rule}" to "규칙명").forEach { (token, desc) ->
+                        AssistChip(
+                            onClick = { template += token },
+                            label = { Text("+$desc ($token)") }
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text("취소")
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Button(
+                        enabled = canSave,
+                        onClick = {
+                            onConfirm(
+                                initialRule.copy(
+                                    name = name.trim(),
+                                    targetNumbers = targetNumbers.trim(),
+                                    senderMatchType = senderMatchType,
+                                    senderPattern = senderPattern.trim(),
+                                    includeKeywords = includeKeywords.trim(),
+                                    keywordMatchMode = keywordMatchMode,
+                                    excludeKeywords = excludeKeywords.trim(),
+                                    regexPattern = regexPattern.trim(),
+                                    ignoreCase = ignoreCase,
+                                    preventLoop = preventLoop,
+                                    messageTemplate = template.ifBlank { ForwardRuleEntity.DEFAULT_TEMPLATE },
+                                    subscriptionId = subscriptionId
+                                )
+                            )
+                        }
+                    ) {
+                        Text("저장")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RuleTestDialog(
+    rules: List<ForwardRuleEntity>,
+    onDismiss: () -> Unit
+) {
+    var testSender by remember { mutableStateOf("1588-1688") }
+    var testBody by remember { mutableStateOf("[Web발신] 인증번호는 [482910] 입니다.") }
+    val results = remember(rules, testSender, testBody) {
+        rules.map { rule ->
+            FilterEngine.evaluateSingleRule(rule, testSender, testBody)
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("필터 규칙 시뮬레이터") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(
+                    value = testSender,
+                    onValueChange = { testSender = it },
+                    label = { Text("가상 발신번호") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = testBody,
+                    onValueChange = { testBody = it },
+                    label = { Text("가상 문자 내용") },
+                    minLines = 3,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                HorizontalDivider()
+                results.forEach { detail ->
+                    val statusText = when {
+                        !detail.rule.enabled -> "비활성화됨"
+                        detail.matched -> "전달 일치"
+                        else -> "제외됨"
+                    }
+                    val color = when {
+                        !detail.rule.enabled -> MaterialTheme.colorScheme.onSurfaceVariant
+                        detail.matched -> StatusColors.Success
+                        else -> StatusColors.Failed
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = "${detail.rule.name} · $statusText",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = color
+                        )
+                        Text(
+                            text = if (detail.rule.enabled) detail.reason else "규칙 스위치가 꺼져 있습니다.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        if (detail.rule.enabled && detail.matched && detail.formattedMessage != null) {
+                            Text(
+                                text = "전달 예시:\n${detail.formattedMessage}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("닫기")
+            }
+        }
+    )
+}
