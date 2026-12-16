@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TossSMS UI 프로토타입 (Design 4 · Bento Warm Sand)</title>
+  <title>TossSMS UI 프로토타입 (Design 4 · Bento Warm Sand + 필터 추가 시안 3종)</title>
   <style>
     :root {
       --sand-bg: #F7F5F0;
       --card-white: #FFFFFF;
       --warm-stone: #EDE9DF;
-      --hairline: #E5E0D5;
+      --hairline: #DED8CB;
+      --strong-border: #B8B0A0;
       --charcoal: #1C1917;
       --charcoal-2: #2B2724;
       --charcoal-border: #3D3733;
-      --muted: #6B655E;
+      --muted: #5C564F;
 
       --emerald: #22C55E;
       --active-pill-bg: #143524;
       --active-pill-text: #4ADE80;
 
       --success-bg: #E3F2E7;
-      --success-border: #C5E3CD;
+      --success-border: #B2D9BD;
       --success-accent: #146C3B;
 
       --failed-bg: #FBE6E0;
@@ -45,24 +46,29 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 20px 16px 40px;
-      gap: 16px;
+      padding: 18px 14px 36px;
+      gap: 14px;
     }
 
-    /* 프로토타입 제어 바 (폰 바깥) */
     .proto-toolbar {
       width: 100%;
-      max-width: 820px;
+      max-width: 860px;
       background: #FFFFFF;
       border: 1px solid var(--hairline);
       border-radius: 16px;
       padding: 14px 16px;
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 18px rgba(28, 25, 23, 0.06);
+    }
+
+    .proto-row {
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 4px 18px rgba(28, 25, 23, 0.06);
+      gap: 8px;
     }
 
     .proto-title-group h1 {
@@ -84,11 +90,11 @@
     }
 
     .proto-btn {
-      border: 1px solid var(--hairline);
+      border: 1.5px solid var(--strong-border);
       background: var(--sand-bg);
       color: var(--charcoal);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 7px 12px;
       border-radius: 999px;
       cursor: pointer;
@@ -105,11 +111,16 @@
       border-color: var(--charcoal);
     }
 
-    /* 갤럭시 S26 프레임 */
+    .proto-btn.accent.active {
+      background: var(--success-accent);
+      border-color: var(--success-accent);
+      color: #FFFFFF;
+    }
+
     .phone-frame {
       width: 390px;
       max-width: 100%;
-      height: 800px;
+      height: 810px;
       background: var(--sand-bg);
       border-radius: 38px;
       border: 8px solid #1E1E1E;
@@ -141,12 +152,13 @@
     }
 
     .app-topbar {
-      padding: 10px 18px 8px;
+      padding: 10px 16px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: var(--sand-bg);
       flex-shrink: 0;
+      border-bottom: 1px solid var(--hairline);
     }
 
     .app-topbar-left {
@@ -156,7 +168,7 @@
     }
 
     .app-topbar h2 {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: -0.3px;
     }
@@ -165,36 +177,37 @@
       font-size: 10px;
       font-weight: 700;
       background: var(--warm-stone);
-      color: var(--muted);
-      padding: 2px 7px;
+      color: var(--charcoal);
+      padding: 2px 8px;
       border-radius: 999px;
+      border: 1px solid var(--strong-border);
     }
 
     .icon-btn {
       width: 34px;
       height: 34px;
       border-radius: 999px;
-      border: 1px solid var(--hairline);
+      border: 1.5px solid var(--strong-border);
       background: var(--card-white);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       font-size: 15px;
+      font-weight: 700;
       color: var(--charcoal);
     }
 
-    /* 메인 스크롤 영역 */
     .screen-content {
       flex: 1;
       overflow-y: auto;
-      padding: 4px 16px 16px;
+      padding: 10px 15px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    /* 1. 슬림한 상단 ON/OFF 마스터 바 */
+    /* 홈 화면 공통 */
     .master-slim {
       background: var(--charcoal);
       border: 1px solid var(--charcoal-border);
@@ -212,7 +225,6 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      min-width: 0;
     }
 
     .status-dot-pill {
@@ -241,39 +253,40 @@
 
     .sim-compact-badge {
       font-size: 11px;
-      color: #D6D3D1;
+      color: #E7E5E4;
       background: var(--charcoal-2);
       border: 1px solid var(--charcoal-border);
       padding: 3px 8px;
       border-radius: 999px;
     }
 
-    /* 토글 스위치 */
     .switch {
       width: 44px;
       height: 24px;
       border-radius: 999px;
-      background: #44403C;
+      background: #A8A29E;
       position: relative;
       cursor: pointer;
-      border: none;
+      border: 1px solid #78716C;
       flex-shrink: 0;
       transition: background 0.15s ease;
     }
 
     .switch.on {
       background: var(--emerald);
+      border-color: #16A34A;
     }
 
     .switch::after {
       content: '';
       position: absolute;
-      top: 3px;
-      left: 3px;
+      top: 2px;
+      left: 2px;
       width: 18px;
       height: 18px;
       border-radius: 50%;
       background: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
       transition: transform 0.15s ease;
     }
 
@@ -281,7 +294,6 @@
       transform: translateX(20px);
     }
 
-    /* 2. 슬림 지표 바 (기본은 작게 한 줄, 실패 발생 시 별도 경고 카드 강조 펼침) */
     .metrics-compact-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -296,48 +308,15 @@
       justify-content: space-between;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: transform 0.12s ease;
     }
 
-    .metric-pill-card:active {
-      transform: scale(0.98);
-    }
+    .metric-pill-card.success { background: var(--success-bg); border-color: var(--success-border); color: var(--success-accent); }
+    .metric-pill-card.failed { background: #F1ECE2; border-color: var(--hairline); color: var(--muted); }
+    .metric-pill-card.failed.has-error { background: var(--failed-bg); border-color: var(--failed-border); color: var(--failed-accent); }
+    .metric-pill-card.rules { background: var(--rules-bg); border-color: var(--rules-border); color: var(--charcoal); }
+    .metric-label { font-size: 11px; font-weight: 700; }
+    .metric-num { font-size: 16px; font-weight: 800; }
 
-    .metric-pill-card.success {
-      background: var(--success-bg);
-      border-color: var(--success-border);
-      color: var(--success-accent);
-    }
-
-    .metric-pill-card.failed {
-      background: #F4F1EA;
-      border-color: var(--hairline);
-      color: var(--muted);
-    }
-
-    .metric-pill-card.failed.has-error {
-      background: var(--failed-bg);
-      border-color: var(--failed-border);
-      color: var(--failed-accent);
-    }
-
-    .metric-pill-card.rules {
-      background: var(--rules-bg);
-      border-color: var(--rules-border);
-      color: var(--charcoal);
-    }
-
-    .metric-label {
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .metric-num {
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    /* 실패 발생 시 자동으로 강조·펼침되는 카드 */
     .failure-alert-banner {
       background: var(--failed-bg);
       border: 1.5px solid var(--failed-border);
@@ -348,29 +327,10 @@
       gap: 8px;
     }
 
-    .failure-alert-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .failure-alert-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--failed-accent);
-    }
-
-    .failure-alert-desc {
-      font-size: 12px;
-      color: #5F1A1A;
-      line-height: 1.4;
-    }
-
-    .failure-actions {
-      display: flex;
-      gap: 8px;
-    }
+    .failure-alert-top { display: flex; align-items: center; justify-content: space-between; }
+    .failure-alert-title { font-size: 13px; font-weight: 800; color: var(--failed-accent); }
+    .failure-alert-desc { font-size: 12px; color: #5F1A1A; }
+    .failure-actions { display: flex; gap: 8px; }
 
     .btn-danger {
       flex: 1;
@@ -378,7 +338,7 @@
       color: #FFFFFF;
       border: none;
       border-radius: 10px;
-      padding: 7px 10px;
+      padding: 8px 10px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -387,26 +347,22 @@
     .btn-outline-danger {
       background: #FFFFFF;
       color: var(--failed-accent);
-      border: 1px solid var(--failed-border);
+      border: 1.5px solid var(--failed-border);
       border-radius: 10px;
-      padding: 7px 12px;
+      padding: 8px 12px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* 3. 접이식 권한 / 듀얼 SIM / 수신 채널 카드 (정상일 때 기본 접힘) */
     .collapsible-card {
       background: var(--card-white);
-      border: 1px solid var(--hairline);
+      border: 1.5px solid var(--hairline);
       border-radius: 14px;
       overflow: hidden;
     }
 
-    .collapsible-card.warning {
-      border-color: var(--failed-border);
-      background: #FFF9F7;
-    }
+    .collapsible-card.warning { border-color: var(--failed-border); background: #FFF9F7; }
 
     .collapsible-header {
       width: 100%;
@@ -425,14 +381,11 @@
       align-items: center;
       gap: 8px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--charcoal);
     }
 
     .check-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
       font-size: 11px;
       font-weight: 700;
       padding: 2px 8px;
@@ -441,17 +394,14 @@
       color: var(--success-accent);
     }
 
-    .check-badge.warn {
-      background: var(--failed-bg);
-      color: var(--failed-accent);
-    }
+    .check-badge.warn { background: var(--failed-bg); color: var(--failed-accent); }
 
     .collapsible-body {
       border-top: 1px solid var(--hairline);
       padding: 10px 14px 12px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
     }
 
     .perm-row {
@@ -461,33 +411,18 @@
       font-size: 12px;
     }
 
-    .perm-ok {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--success-accent);
-    }
+    .perm-ok { font-size: 11px; font-weight: 700; color: var(--success-accent); }
+    .perm-missing { font-size: 11px; font-weight: 700; color: var(--failed-accent); }
 
-    .perm-missing {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--failed-accent);
-    }
-
-    /* 4. 필터 칩 & 최근 전달 내역 */
-    .chip-strip {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
+    .chip-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
 
     .chip {
-      border: 1px solid var(--hairline);
+      border: 1.5px solid var(--strong-border);
       background: var(--card-white);
       color: var(--charcoal);
       font-size: 12px;
-      font-weight: 600;
-      padding: 5px 12px;
+      font-weight: 700;
+      padding: 6px 12px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
@@ -503,93 +438,36 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 2px;
+      gap: 8px;
     }
 
-    .section-header h3 {
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-    }
+    .section-header h3 { font-size: 14px; font-weight: 800; }
+    .link-btn { background: none; border: none; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
 
     .bento-card {
       background: var(--card-white);
-      border: 1px solid var(--hairline);
+      border: 1.5px solid var(--hairline);
       border-radius: 14px;
       padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
-    .log-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    .log-main {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .log-title {
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .log-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .log-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .log-time {
-      font-size: 10px;
-      color: var(--muted);
-    }
-
-    .pill-status {
-      font-size: 10px;
-      font-weight: 700;
-      color: #FFFFFF;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
+    .log-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
+    .log-main { min-width: 0; flex: 1; }
+    .log-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .log-sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .log-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+    .log-time { font-size: 10px; color: var(--muted); }
+    .pill-status { font-size: 10px; font-weight: 700; color: #FFFFFF; padding: 2px 8px; border-radius: 999px; }
     .pill-status.ok { background: var(--success-accent); }
     .pill-status.fail { background: var(--failed-accent); }
 
-    /* 규칙 카드 */
     .rule-sim-pill {
       display: inline-flex;
-      align-items: center;
-      gap: 4px;
       background: var(--warm-stone);
+      border: 1px solid var(--strong-border);
       color: var(--charcoal);
       font-size: 11px;
       font-weight: 700;
@@ -598,7 +476,245 @@
       width: fit-content;
     }
 
-    /* 하단 앱 내비 + 안드로이드 시스템 내비(뒤로가기 테스트용) */
+    /* ======================================================
+       필터 추가 (Rule Editor) 고대비 라이트 테마 스타일
+       ====================================================== */
+    .editor-section-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--charcoal);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .editor-helper {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--charcoal);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .input-box {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1.5px solid var(--strong-border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--charcoal);
+      outline: none;
+    }
+
+    .input-box:focus {
+      border-color: var(--charcoal);
+      box-shadow: 0 0 0 2px rgba(28, 25, 23, 0.1);
+    }
+
+    .input-box::placeholder {
+      color: #8E867B;
+      font-weight: 500;
+    }
+
+    .hc-chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* 고대비 선택 칩 (라이트 테마에서도 선명!) */
+    .hc-chip {
+      border: 1.5px solid var(--strong-border);
+      background: #FFFFFF;
+      color: var(--charcoal);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+
+    .hc-chip.selected {
+      background: var(--charcoal);
+      border-color: var(--charcoal);
+      color: #FFFFFF;
+    }
+
+    .hc-chip.selected-green {
+      background: var(--success-accent);
+      border-color: var(--success-accent);
+      color: #FFFFFF;
+    }
+
+    /* 큰 2열 타일 버튼 (시안 B용) */
+    .tile-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .tile-btn {
+      background: #FFFFFF;
+      border: 1.5px solid var(--strong-border);
+      border-radius: 12px;
+      padding: 11px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--charcoal);
+    }
+
+    .tile-btn.selected {
+      background: var(--charcoal);
+      border-color: var(--charcoal);
+      color: #FFFFFF;
+    }
+
+    .tile-btn-title {
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .tile-btn-sub {
+      font-size: 10px;
+      opacity: 0.8;
+    }
+
+    /* 세그먼트 바 (시안 C SIM 선택용) */
+    .segmented-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--warm-stone);
+      border: 1.5px solid var(--strong-border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-item {
+      border: none;
+      background: transparent;
+      color: var(--charcoal);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .seg-item.selected {
+      background: var(--charcoal);
+      color: #FFFFFF;
+    }
+
+    /* 템플릿 칩 버튼 (진한 스톤 버튼) */
+    .token-btn {
+      background: var(--warm-stone);
+      border: 1.5px solid var(--strong-border);
+      color: var(--charcoal);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .token-btn:hover {
+      background: #E2DDD0;
+    }
+
+    /* 스텝 바 (시안 B) */
+    .stepper-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--hairline);
+      border-radius: 12px;
+      padding: 6px;
+    }
+
+    .step-pill {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .step-pill.active {
+      background: var(--charcoal);
+      color: #FFFFFF;
+    }
+
+    .step-pill.done {
+      background: var(--success-bg);
+      color: var(--success-accent);
+    }
+
+    /* 하단 고정 고대비 액션 바 */
+    .editor-footer {
+      background: #FFFFFF;
+      border-top: 1.5px solid var(--hairline);
+      padding: 10px 15px;
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-secondary-solid {
+      background: #FFFFFF;
+      border: 1.5px solid var(--strong-border);
+      color: var(--charcoal);
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary-solid {
+      flex: 1;
+      background: var(--charcoal);
+      border: none;
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary-green {
+      flex: 1;
+      background: var(--success-accent);
+      border: none;
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 하단 탭 & 시스템 바 */
     .bottom-nav {
       background: var(--card-white);
       border-top: 1px solid var(--hairline);
@@ -623,33 +739,10 @@
       position: relative;
     }
 
-    .nav-item.active {
-      color: var(--charcoal);
-      font-weight: 800;
-    }
-
-    .nav-pill {
-      padding: 2px 14px;
-      border-radius: 999px;
-      font-size: 14px;
-    }
-
-    .nav-item.active .nav-pill {
-      background: var(--charcoal);
-      color: #FFFFFF;
-    }
-
-    .nav-badge {
-      position: absolute;
-      top: 2px;
-      right: 28%;
-      background: var(--failed-accent);
-      color: #FFFFFF;
-      font-size: 9px;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 999px;
-    }
+    .nav-item.active { color: var(--charcoal); font-weight: 800; }
+    .nav-pill { padding: 2px 14px; border-radius: 999px; font-size: 14px; }
+    .nav-item.active .nav-pill { background: var(--charcoal); color: #FFFFFF; }
+    .nav-badge { position: absolute; top: 2px; right: 28%; background: var(--failed-accent); color: #FFFFFF; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 999px; }
 
     .android-sysbar {
       height: 34px;
@@ -672,10 +765,7 @@
       cursor: pointer;
     }
 
-    .sys-btn:hover {
-      background: var(--warm-stone);
-      color: var(--charcoal);
-    }
+    .sys-btn:hover { background: var(--warm-stone); color: var(--charcoal); }
 
     .toast-msg {
       position: absolute;
@@ -685,39 +775,48 @@
       background: var(--charcoal);
       color: #FFFFFF;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 8px 14px;
       border-radius: 999px;
       white-space: nowrap;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
+      z-index: 20;
     }
 
-    .toast-msg.show {
-      opacity: 1;
-    }
+    .toast-msg.show { opacity: 1; }
   </style>
 </head>
 <body>
 
-  <!-- 프로토타입 상태 시뮬레이터 -->
+  <!-- 프로토타입 컨트롤 바 -->
   <div class="proto-toolbar">
-    <div class="proto-title-group">
-      <h1>TossSMS 리뉴얼 UI 프로토타입 (Design 4 · Warm Sand)</h1>
-      <p>아래 상태 버튼을 눌러 평소 접힌 상태 / 실패 발생 강조 상태 / 뒤로가기 동작을 직접 눌러보세요.</p>
+    <div class="proto-row">
+      <div class="proto-title-group">
+        <h1>TossSMS UI 프로토타입 (Design 4 · Warm Sand + 필터 추가 시안 3종)</h1>
+        <p>아래에서 <strong>필터 추가 시안 A / B / C</strong>를 눌러 라이트 테마 버튼 시인성과 입력 방식을 비교해 보세요.</p>
+      </div>
     </div>
-    <div class="proto-controls">
-      <button class="proto-btn active" onclick="setScenario('normal')" id="btn-normal">기본 상태 (실패 0 · 권한 정상)</button>
-      <button class="proto-btn" onclick="setScenario('failed')" id="btn-failed">실패 발생 시 (자동 강조 펼침)</button>
-      <button class="proto-btn" onclick="setScenario('missing')" id="btn-missing">권한 미허용 시 (자동 펼침)</button>
+
+    <div class="proto-row">
+      <div class="proto-controls">
+        <button class="proto-btn" id="view-home" onclick="openHomeMode('normal')">홈 (기본)</button>
+        <button class="proto-btn" id="view-failed" onclick="openHomeMode('failed')">홈 (실패 강조)</button>
+        <button class="proto-btn" id="view-rules" onclick="navigateTab('rules')">필터 목록</button>
+      </div>
+      <div class="proto-controls">
+        <button class="proto-btn accent active" id="view-add-A" onclick="openRuleEditor('A')">필터추가 시안 A · 섹션 카드형</button>
+        <button class="proto-btn accent" id="view-add-B" onclick="openRuleEditor('B')">필터추가 시안 B · 3단계 스텝형</button>
+        <button class="proto-btn accent" id="view-add-C" onclick="openRuleEditor('C')">필터추가 시안 C · 핵심+접이식</button>
+      </div>
     </div>
   </div>
 
   <!-- 갤럭시 S26 프레임 -->
   <div class="phone-frame">
     <div class="status-bar">
-      <span>19:45</span>
+      <span>00:58</span>
       <div class="camera-dot"></div>
       <span>5G · 92%</span>
     </div>
@@ -726,17 +825,21 @@
       <div class="app-topbar-left">
         <button class="icon-btn" id="topbar-back" style="display:none;" onclick="goBack()" title="뒤로가기">←</button>
         <h2 id="topbar-title">TossSMS</h2>
-        <span class="version-pill">v0.3.0 시안</span>
+        <span class="version-pill" id="topbar-pill">시안</span>
       </div>
-      <button class="icon-btn" onclick="showToast('앱 설정 열기')" title="설정">⚙</button>
+      <button class="icon-btn" onclick="showToast('테마/알림 설정')" title="설정">⚙</button>
     </div>
 
     <div class="screen-content" id="screen-content"></div>
 
+    <!-- 필터 추가 화면일 때만 보이는 하단 고정 저장/취소 바 -->
+    <div class="editor-footer" id="editor-footer" style="display:none;"></div>
+
     <div class="toast-msg" id="toast-msg"></div>
 
-    <div class="bottom-nav">
-      <button class="nav-item active" id="nav-home" onclick="navigateTab('home')">
+    <!-- 메인 탭 바 (필터 추가 화면이 아닐 때 표시) -->
+    <div class="bottom-nav" id="bottom-nav">
+      <button class="nav-item" id="nav-home" onclick="navigateTab('home')">
         <span class="nav-pill">⌂</span>
         <span>홈</span>
       </button>
@@ -751,9 +854,8 @@
       </button>
     </div>
 
-    <!-- 안드로이드 시스템 내비게이션 바 (뒤로가기 테스트용) -->
     <div class="android-sysbar">
-      <button class="sys-btn" onclick="goBack()">◀ 뒤로가기 테스트</button>
+      <button class="sys-btn" onclick="goBack()">◀ 뒤로가기</button>
       <button class="sys-btn" onclick="navigateTab('home')">● 홈</button>
       <button class="sys-btn" onclick="showToast('최근 앱')">■</button>
     </div>
@@ -761,68 +863,58 @@
 
   <script>
     const state = {
-      scenario: 'normal', // 'normal' | 'failed' | 'missing'
-      tab: 'home',        // 'home' | 'rules' | 'history'
+      scenario: 'normal',
+      tab: 'add_rule',      // 시작부터 필터 추가 시안을 바로 볼 수 있게 'add_rule'로 시작
+      editorStyle: 'A',     // 'A' | 'B' | 'C'
+      stepB: 1,             // 1 | 2 | 3 (시안 B 단계)
+      advOpenC: false,      // 시안 C 고급 옵션 펼침
       historyFilter: 'all',
       homeChip: 'all',
       masterOn: true,
       permsExpanded: false,
       diagExpanded: false,
       notifySuccess: true,
-      notifyFailure: true
+      notifyFailure: true,
+      // 필터 편집 폼 상태
+      form: {
+        name: 'SIM1 카드/인증 전달',
+        target: '010-9876-5432',
+        inSim: 'SIM 1',     // 'ALL' | 'SIM 1' | 'SIM 2'
+        outSim: 'SIM 2',    // 'FOLLOW' | 'SIM 1' | 'SIM 2'
+        senderType: 'ALL',  // 'ALL' | 'EXACT' | 'CONTAINS' | 'STARTS_WITH'
+        senderPattern: '',
+        includeKeywords: '인증번호, 승인',
+        keywordMode: 'OR',  // 'OR' | 'AND'
+        excludeKeywords: '[광고], 무료거부',
+        regex: '',
+        ignoreCase: true,
+        preventLoop: true,
+        template: '[SMS전달] 발신: {sender}\n{body}'
+      }
     };
 
     const sampleRules = [
-      {
-        id: 1,
-        name: 'SIM1 카드/인증 전달',
-        target: '010-9876-5432',
-        sim: 'SIM 1 수신 → SIM 2 발신',
-        sender: '전체 발신자',
-        keywords: '인증번호, 승인, 입금',
-        enabled: true
-      },
-      {
-        id: 2,
-        name: '업무 SMS 전달',
-        target: '010-5555-1234',
-        sim: 'SIM 1 수신 → SIM 2 발신',
-        sender: '1588 시작',
-        keywords: '결제, 긴급',
-        enabled: true
-      },
-      {
-        id: 3,
-        name: '택배 알림',
-        target: '010-9876-5432',
-        sim: '전체 SIM → 수신 SIM 발신',
-        sender: '전체 발신자',
-        keywords: '배송완료',
-        enabled: false
-      }
+      { id: 1, name: 'SIM1 카드/인증 전달', target: '010-9876-5432', sim: 'SIM 1 수신 → SIM 2 발신', sender: '전체 발신자', keywords: '인증번호, 승인', enabled: true },
+      { id: 2, name: '업무 SMS 전달', target: '010-5555-1234', sim: 'SIM 1 수신 → SIM 2 발신', sender: '1588 시작', keywords: '결제, 긴급', enabled: true }
     ];
 
     function getLogs() {
       const base = [
         { id: 101, rule: 'SIM1 카드/인증 전달', sender: '1588-1688', target: '010-9876-5432', body: '[Web발신] 인증번호 [482910]', status: 'ok', time: '2분 전' },
-        { id: 102, rule: '업무 SMS 전달', sender: '1588-0001', target: '010-5555-1234', body: '법인카드 승인 45,000원', status: 'ok', time: '14분 전' },
-        { id: 103, rule: 'SIM1 카드/인증 전달', sender: '02-1234-5678', target: '010-9876-5432', body: '입금 120,000원 확인', status: 'ok', time: '1시간 전' }
+        { id: 102, rule: '업무 SMS 전달', sender: '1588-0001', target: '010-5555-1234', body: '법인카드 승인 45,000원', status: 'ok', time: '14분 전' }
       ];
       if (state.scenario === 'failed') {
         return [
           { id: 104, rule: 'SIM1 카드/인증 전달', sender: '1544-7000', target: '010-9876-5432', body: '[긴급] 인증번호 [991204]', status: 'fail', reason: '서비스 불가 지역 (전파 없음)', time: '방금 전' },
-          { id: 105, rule: '업무 SMS 전달', sender: '1588-1688', target: '010-5555-1234', body: '결제 승인 88,000원', status: 'fail', reason: '단말 SMS 발신 허용 한도 초과', time: '4분 전' },
           ...base
         ];
       }
       return base;
     }
 
-    function setScenario(sc) {
+    function openHomeMode(sc) {
       state.scenario = sc;
-      state.permsExpanded = (sc === 'missing');
-      document.querySelectorAll('.proto-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('btn-' + sc).classList.add('active');
+      state.tab = 'home';
       render();
     }
 
@@ -833,13 +925,24 @@
       render();
     }
 
+    function openRuleEditor(style) {
+      state.editorStyle = style;
+      state.tab = 'add_rule';
+      state.stepB = 1;
+      render();
+    }
+
     function goBack() {
-      if (state.tab !== 'home') {
+      if (state.tab === 'add_rule') {
+        state.tab = 'rules';
+        render();
+        showToast('필터 규칙 목록으로 복귀');
+      } else if (state.tab !== 'home') {
         state.tab = 'home';
         render();
-        showToast('뒤로가기 → 홈 화면으로 복귀');
+        showToast('홈 화면으로 복귀');
       } else {
-        showToast('홈 화면 (여기서 한 번 더 누르면 앱 종료)');
+        showToast('홈 화면입니다');
       }
     }
 
@@ -851,19 +954,40 @@
       window.__toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
     }
 
+    function updateToolbarActive() {
+      ['view-home', 'view-failed', 'view-rules', 'view-add-A', 'view-add-B', 'view-add-C'].forEach(id => {
+        document.getElementById(id).classList.remove('active');
+      });
+      if (state.tab === 'home') {
+        document.getElementById(state.scenario === 'failed' ? 'view-failed' : 'view-home').classList.add('active');
+      } else if (state.tab === 'rules') {
+        document.getElementById('view-rules').classList.add('active');
+      } else if (state.tab === 'add_rule') {
+        document.getElementById('view-add-' + state.editorStyle).classList.add('active');
+      }
+    }
+
     function render() {
+      updateToolbarActive();
       const logs = getLogs();
       const failCount = logs.filter(l => l.status === 'fail').length;
       const okCount = logs.filter(l => l.status === 'ok').length;
       const activeRules = sampleRules.filter(r => r.enabled).length;
-      const allPermsOk = state.scenario !== 'missing';
 
-      // 상단 뒤로가기 버튼 & 타이틀
+      const isEditor = state.tab === 'add_rule';
       document.getElementById('topbar-back').style.display = state.tab === 'home' ? 'none' : 'flex';
-      document.getElementById('topbar-title').textContent =
-        state.tab === 'home' ? 'TossSMS' : state.tab === 'rules' ? '필터 규칙' : '전달 내역';
+      document.getElementById('bottom-nav').style.display = isEditor ? 'none' : 'grid';
+      document.getElementById('editor-footer').style.display = isEditor ? 'flex' : 'none';
 
-      // 하단 탭 활성 & 실패 배지
+      document.getElementById('topbar-title').textContent =
+        state.tab === 'home' ? 'TossSMS'
+        : state.tab === 'rules' ? '필터 규칙'
+        : state.tab === 'history' ? '전달 내역'
+        : `새 필터 규칙 추가`;
+
+      document.getElementById('topbar-pill').textContent =
+        isEditor ? `시안 ${state.editorStyle}` : 'v0.3.0';
+
       ['home', 'rules', 'history'].forEach(t => {
         document.getElementById('nav-' + t).classList.toggle('active', state.tab === t);
       });
@@ -873,15 +997,329 @@
 
       const root = document.getElementById('screen-content');
       if (state.tab === 'home') {
-        root.innerHTML = renderHome(logs, okCount, failCount, activeRules, allPermsOk);
+        root.innerHTML = renderHome(logs, okCount, failCount, activeRules);
       } else if (state.tab === 'rules') {
         root.innerHTML = renderRules();
-      } else {
+      } else if (state.tab === 'history') {
         root.innerHTML = renderHistory(logs, okCount, failCount);
+      } else {
+        if (state.editorStyle === 'A') renderEditorA(root);
+        else if (state.editorStyle === 'B') renderEditorB(root);
+        else renderEditorC(root);
       }
     }
 
-    function renderHome(logs, okCount, failCount, activeRules, allPermsOk) {
+    /* ======================================================
+       시안 A: 화이트 섹션 카드 + 고대비 칩 + 하단 고정 저장바
+       ====================================================== */
+    function renderEditorA(root) {
+      const f = state.form;
+      root.innerHTML = `
+        <div class="bento-card">
+          <div class="editor-section-title">1. 기본 정보</div>
+          <div>
+            <label class="field-label">규칙 이름 *</label>
+            <input class="input-box" value="${f.name}" oninput="state.form.name=this.value" placeholder="예: SIM1 수신 → SIM2 전달" />
+          </div>
+          <div>
+            <label class="field-label">전달받을 전화번호 * (쉼표로 여러 개)</label>
+            <input class="input-box" value="${f.target}" oninput="state.form.target=this.value" placeholder="010-1234-5678" />
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <div class="editor-section-title">2. 듀얼 SIM 라우팅</div>
+          <div>
+            <label class="field-label">수신 SIM 필터</label>
+            <div class="hc-chip-group">
+              ${['ALL:모든 SIM', 'SIM 1:SIM 1 (SKT)', 'SIM 2:SIM 2 (KT)'].map(item => {
+                const [val, label] = item.split(':');
+                return `<button class="hc-chip ${f.inSim === val ? 'selected' : ''}" onclick="state.form.inSim='${val}';render();">${f.inSim === val ? '✓ ' : ''}${label}</button>`;
+              }).join('')}
+            </div>
+          </div>
+          <div style="margin-top:4px;">
+            <label class="field-label">발신 SIM 선택</label>
+            <div class="hc-chip-group">
+              ${['FOLLOW:수신 SIM 따라가기', 'SIM 1:SIM 1 (SKT)', 'SIM 2:SIM 2 (KT)'].map(item => {
+                const [val, label] = item.split(':');
+                return `<button class="hc-chip ${f.outSim === val ? 'selected-green' : ''}" onclick="state.form.outSim='${val}';render();">${f.outSim === val ? '✓ ' : ''}${label}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <div class="editor-section-title">3. 발신자 · 키워드 조건</div>
+          <div>
+            <label class="field-label">발신자 번호 조건</label>
+            <div class="hc-chip-group">
+              ${[['ALL','전체'], ['EXACT','일치'], ['CONTAINS','일부 포함'], ['STARTS_WITH','특정 번호 시작']].map(([v, l]) => `
+                <button class="hc-chip ${f.senderType === v ? 'selected' : ''}" onclick="state.form.senderType='${v}';render();">${l}</button>
+              `).join('')}
+            </div>
+          </div>
+          ${f.senderType !== 'ALL' ? `
+            <div>
+              <label class="field-label">발신자 패턴 *</label>
+              <input class="input-box" value="${f.senderPattern}" oninput="state.form.senderPattern=this.value" placeholder="예: 1588, 01012345678" />
+            </div>
+          ` : ''}
+          <div>
+            <label class="field-label">본문 포함 키워드 (쉼표 구분)</label>
+            <input class="input-box" value="${f.includeKeywords}" oninput="state.form.includeKeywords=this.value" placeholder="예: 인증번호, 승인" />
+          </div>
+          <div class="hc-chip-group">
+            <button class="hc-chip ${f.keywordMode === 'OR' ? 'selected' : ''}" onclick="state.form.keywordMode='OR';render();">하나라도 포함 (OR)</button>
+            <button class="hc-chip ${f.keywordMode === 'AND' ? 'selected' : ''}" onclick="state.form.keywordMode='AND';render();">모두 포함 (AND)</button>
+          </div>
+          <div>
+            <label class="field-label">제외 키워드</label>
+            <input class="input-box" value="${f.excludeKeywords}" oninput="state.form.excludeKeywords=this.value" placeholder="예: [광고], 무료거부" />
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <div class="editor-section-title">4. 옵션 및 전달 형식</div>
+          <div class="perm-row">
+            <span style="font-weight:700;">대소문자 구분 안 함</span>
+            <button class="switch ${f.ignoreCase ? 'on' : ''}" onclick="state.form.ignoreCase=!state.form.ignoreCase;render();"></button>
+          </div>
+          <div class="perm-row">
+            <span style="font-weight:700;">무한 루프 방지</span>
+            <button class="switch ${f.preventLoop ? 'on' : ''}" onclick="state.form.preventLoop=!state.form.preventLoop;render();"></button>
+          </div>
+          <div>
+            <label class="field-label">전달 메시지 형식</label>
+            <textarea class="input-box" rows="2" oninput="state.form.template=this.value">${f.template}</textarea>
+          </div>
+          <div class="hc-chip-group">
+            <button class="token-btn" onclick="state.form.template+='{sender}';render();">+발신번호</button>
+            <button class="token-btn" onclick="state.form.template+='{body}';render();">+본문</button>
+            <button class="token-btn" onclick="state.form.template+='{rule}';render();">+규칙명</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('editor-footer').innerHTML = `
+        <button class="btn-secondary-solid" onclick="goBack()">취소</button>
+        <button class="btn-primary-green" onclick="saveFromEditor()">규칙 저장하기</button>
+      `;
+    }
+
+    /* ======================================================
+       시안 B: 3단계 스텝 위저드형 (큰 2열 타일 + 단계별 집중)
+       ====================================================== */
+    function renderEditorB(root) {
+      const f = state.form;
+      const step = state.stepB;
+      let bodyHtml = '';
+
+      if (step === 1) {
+        bodyHtml = `
+          <div class="bento-card">
+            <div class="editor-section-title">어디로 보낼까요?</div>
+            <div>
+              <label class="field-label">규칙 이름 *</label>
+              <input class="input-box" value="${f.name}" oninput="state.form.name=this.value" />
+            </div>
+            <div>
+              <label class="field-label">전달받을 전화번호 *</label>
+              <input class="input-box" value="${f.target}" oninput="state.form.target=this.value" />
+            </div>
+          </div>
+
+          <div class="bento-card">
+            <div class="editor-section-title">수신 SIM 선택</div>
+            <div class="tile-grid-2">
+              <button class="tile-btn ${f.inSim === 'SIM 1' ? 'selected' : ''}" onclick="state.form.inSim='SIM 1';render();">
+                <span class="tile-btn-title">${f.inSim === 'SIM 1' ? '✓ ' : ''}SIM 1 수신</span>
+                <span class="tile-btn-sub">SKT 회선으로 온 문자</span>
+              </button>
+              <button class="tile-btn ${f.inSim === 'SIM 2' ? 'selected' : ''}" onclick="state.form.inSim='SIM 2';render();">
+                <span class="tile-btn-title">${f.inSim === 'SIM 2' ? '✓ ' : ''}SIM 2 수신</span>
+                <span class="tile-btn-sub">KT 회선으로 온 문자</span>
+              </button>
+            </div>
+            <button class="hc-chip ${f.inSim === 'ALL' ? 'selected' : ''}" style="justify-content:center;" onclick="state.form.inSim='ALL';render();">모든 SIM으로 온 문자 받기</button>
+          </div>
+
+          <div class="bento-card">
+            <div class="editor-section-title">발신 SIM 선택</div>
+            <div class="tile-grid-2">
+              <button class="tile-btn ${f.outSim === 'SIM 1' ? 'selected' : ''}" onclick="state.form.outSim='SIM 1';render();">
+                <span class="tile-btn-title">${f.outSim === 'SIM 1' ? '✓ ' : ''}SIM 1 발신</span>
+                <span class="tile-btn-sub">SKT 회선으로 전송</span>
+              </button>
+              <button class="tile-btn ${f.outSim === 'SIM 2' ? 'selected' : ''}" onclick="state.form.outSim='SIM 2';render();">
+                <span class="tile-btn-title">${f.outSim === 'SIM 2' ? '✓ ' : ''}SIM 2 발신</span>
+                <span class="tile-btn-sub">KT 회선으로 전송</span>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (step === 2) {
+        bodyHtml = `
+          <div class="bento-card">
+            <div class="editor-section-title">어떤 문자를 거를까요?</div>
+            <label class="field-label">발신자 조건</label>
+            <div class="tile-grid-2">
+              ${[['ALL','모든 발신자','번호 무관'], ['EXACT','정확히 일치','특정 번호만'], ['CONTAINS','일부 포함','번호/상호 포함'], ['STARTS_WITH','시작 번호','1588 등 접두사']].map(([v, t, s]) => `
+                <button class="tile-btn ${f.senderType === v ? 'selected' : ''}" onclick="state.form.senderType='${v}';render();">
+                  <span class="tile-btn-title">${f.senderType === v ? '✓ ' : ''}${t}</span>
+                  <span class="tile-btn-sub">${s}</span>
+                </button>
+              `).join('')}
+            </div>
+            ${f.senderType !== 'ALL' ? `
+              <input class="input-box" value="${f.senderPattern}" oninput="state.form.senderPattern=this.value" placeholder="발신자 패턴 입력 (예: 1588)" />
+            ` : ''}
+          </div>
+
+          <div class="bento-card">
+            <label class="field-label">본문 포함 키워드</label>
+            <input class="input-box" value="${f.includeKeywords}" oninput="state.form.includeKeywords=this.value" />
+            <div class="tile-grid-2">
+              <button class="tile-btn ${f.keywordMode === 'OR' ? 'selected' : ''}" onclick="state.form.keywordMode='OR';render();">
+                <span class="tile-btn-title">OR 조건</span>
+                <span class="tile-btn-sub">하나라도 포함 시</span>
+              </button>
+              <button class="tile-btn ${f.keywordMode === 'AND' ? 'selected' : ''}" onclick="state.form.keywordMode='AND';render();">
+                <span class="tile-btn-title">AND 조건</span>
+                <span class="tile-btn-sub">모두 포함될 때만</span>
+              </button>
+            </div>
+            <label class="field-label" style="margin-top:4px;">제외 키워드</label>
+            <input class="input-box" value="${f.excludeKeywords}" oninput="state.form.excludeKeywords=this.value" />
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="bento-card">
+            <div class="editor-section-title">메시지 형식 및 안전 옵션</div>
+            <label class="field-label">전달 메시지 템플릿</label>
+            <textarea class="input-box" rows="3" oninput="state.form.template=this.value">${f.template}</textarea>
+            <div class="hc-chip-group">
+              <button class="token-btn" onclick="state.form.template+='{sender}';render();">+발신번호</button>
+              <button class="token-btn" onclick="state.form.template+='{body}';render();">+본문</button>
+              <button class="token-btn" onclick="state.form.template+='{rule}';render();">+규칙명</button>
+            </div>
+            <div style="background:var(--sand-bg);border:1px solid var(--hairline);border-radius:10px;padding:10px;font-size:12px;">
+              <div style="font-size:10px;font-weight:800;color:var(--muted);margin-bottom:4px;">전달 미리보기</div>
+              <div style="white-space:pre-line;">${f.template.replace('{sender}','1588-1688').replace('{body}','인증번호 [482910]').replace('{rule}', f.name)}</div>
+            </div>
+          </div>
+          <div class="bento-card">
+            <div class="perm-row"><span style="font-weight:700;">대소문자 구분 안 함</span><button class="switch ${f.ignoreCase ? 'on' : ''}" onclick="state.form.ignoreCase=!state.form.ignoreCase;render();"></button></div>
+            <div class="perm-row"><span style="font-weight:700;">무한 루프 방지</span><button class="switch ${f.preventLoop ? 'on' : ''}" onclick="state.form.preventLoop=!state.form.preventLoop;render();"></button></div>
+          </div>
+        `;
+      }
+
+      root.innerHTML = `
+        <div class="stepper-bar">
+          <button class="step-pill ${step === 1 ? 'active' : 'done'}" onclick="state.stepB=1;render();">1. 번호·SIM</button>
+          <button class="step-pill ${step === 2 ? 'active' : step > 2 ? 'done' : ''}" onclick="state.stepB=2;render();">2. 필터 조건</button>
+          <button class="step-pill ${step === 3 ? 'active' : ''}" onclick="state.stepB=3;render();">3. 형식·완료</button>
+        </div>
+        ${bodyHtml}
+      `;
+
+      document.getElementById('editor-footer').innerHTML = step === 1 ? `
+        <button class="btn-secondary-solid" onclick="goBack()">취소</button>
+        <button class="btn-primary-solid" onclick="state.stepB=2;render();">다음 (필터 조건) →</button>
+      ` : step === 2 ? `
+        <button class="btn-secondary-solid" onclick="state.stepB=1;render();">← 이전</button>
+        <button class="btn-primary-solid" onclick="state.stepB=3;render();">다음 (형식·완료) →</button>
+      ` : `
+        <button class="btn-secondary-solid" onclick="state.stepB=2;render();">← 이전</button>
+        <button class="btn-primary-green" onclick="saveFromEditor()">규칙 저장 완료</button>
+      `;
+    }
+
+    /* ======================================================
+       시안 C: 핵심만 바로 + 세그먼트 SIM + 고급 옵션 접이식
+       ====================================================== */
+    function renderEditorC(root) {
+      const f = state.form;
+      root.innerHTML = `
+        <div class="bento-card">
+          <div>
+            <label class="field-label">규칙 이름 *</label>
+            <input class="input-box" value="${f.name}" oninput="state.form.name=this.value" />
+          </div>
+          <div>
+            <label class="field-label">전달받을 번호 *</label>
+            <input class="input-box" value="${f.target}" oninput="state.form.target=this.value" />
+          </div>
+
+          <div>
+            <label class="field-label">수신 SIM 필터</label>
+            <div class="segmented-bar">
+              <button class="seg-item ${f.inSim === 'ALL' ? 'selected' : ''}" onclick="state.form.inSim='ALL';render();">전체 SIM</button>
+              <button class="seg-item ${f.inSim === 'SIM 1' ? 'selected' : ''}" onclick="state.form.inSim='SIM 1';render();">SIM 1</button>
+              <button class="seg-item ${f.inSim === 'SIM 2' ? 'selected' : ''}" onclick="state.form.inSim='SIM 2';render();">SIM 2</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">발신 SIM 선택</label>
+            <div class="segmented-bar">
+              <button class="seg-item ${f.outSim === 'FOLLOW' ? 'selected' : ''}" onclick="state.form.outSim='FOLLOW';render();">수신 SIM</button>
+              <button class="seg-item ${f.outSim === 'SIM 1' ? 'selected' : ''}" onclick="state.form.outSim='SIM 1';render();">SIM 1</button>
+              <button class="seg-item ${f.outSim === 'SIM 2' ? 'selected' : ''}" onclick="state.form.outSim='SIM 2';render();">SIM 2</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">포함 키워드 (비우면 모든 문자 전달)</label>
+            <input class="input-box" value="${f.includeKeywords}" oninput="state.form.includeKeywords=this.value" placeholder="예: 인증번호, 승인" />
+          </div>
+        </div>
+
+        <div class="collapsible-card">
+          <button class="collapsible-header" onclick="state.advOpenC=!state.advOpenC;render();">
+            <div class="collapsible-header-left">
+              <span>고급 필터 · 제외어 · 메시지 형식</span>
+            </div>
+            <span style="font-size:12px;font-weight:800;">${state.advOpenC ? '접기 ▲' : '펼치기 ▾'}</span>
+          </button>
+          ${state.advOpenC ? `
+            <div class="collapsible-body">
+              <label class="field-label">발신자 조건</label>
+              <div class="hc-chip-group">
+                ${[['ALL','전체'], ['EXACT','일치'], ['CONTAINS','포함'], ['STARTS_WITH','시작']].map(([v, l]) => `
+                  <button class="hc-chip ${f.senderType === v ? 'selected' : ''}" onclick="state.form.senderType='${v}';render();">${l}</button>
+                `).join('')}
+              </div>
+              <label class="field-label" style="margin-top:4px;">제외 키워드</label>
+              <input class="input-box" value="${f.excludeKeywords}" oninput="state.form.excludeKeywords=this.value" />
+              <label class="field-label" style="margin-top:4px;">정규표현식</label>
+              <input class="input-box" value="${f.regex}" oninput="state.form.regex=this.value" placeholder="예: \\b\\d{6}\\b" />
+              <div class="perm-row" style="margin-top:4px;"><span style="font-weight:700;">무한 루프 방지</span><button class="switch ${f.preventLoop ? 'on' : ''}" onclick="state.form.preventLoop=!state.form.preventLoop;render();"></button></div>
+              <label class="field-label" style="margin-top:4px;">전달 메시지 형식</label>
+              <textarea class="input-box" rows="2" oninput="state.form.template=this.value">${f.template}</textarea>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('editor-footer').innerHTML = `
+        <button class="btn-secondary-solid" onclick="goBack()">취소</button>
+        <button class="btn-primary-solid" onclick="saveFromEditor()">저장</button>
+      `;
+    }
+
+    function saveFromEditor() {
+      state.tab = 'rules';
+      render();
+      showToast('새 규칙이 저장되었습니다');
+    }
+
+    /* ======================================================
+       기존 홈 / 규칙 목록 / 전달 내역 화면
+       ====================================================== */
+    function renderHome(logs, okCount, failCount, activeRules) {
       const filtered = logs.filter(l => {
         if (state.homeChip === 'ok') return l.status === 'ok';
         if (state.homeChip === 'fail') return l.status === 'fail';
@@ -894,78 +1332,48 @@
             <span class="failure-alert-title">전달 실패 ${failCount}건 발생!</span>
             <span style="font-size:11px;font-weight:700;color:#C93B1E;">즉시 확인 필요</span>
           </div>
-          <div class="failure-alert-desc">
-            최근 사유: ${logs.find(l => l.status === 'fail').reason}
-          </div>
+          <div class="failure-alert-desc">최근 사유: ${logs.find(l => l.status === 'fail').reason}</div>
           <div class="failure-actions">
-            <button class="btn-danger" onclick="showToast('실패 ${failCount}건 일괄 재전송 시작')">모두 재전송</button>
+            <button class="btn-danger" onclick="showToast('일괄 재전송 시작')">모두 재전송</button>
             <button class="btn-outline-danger" onclick="navigateTab('history', 'fail')">실패 내역 보기</button>
           </div>
         </div>
       ` : '';
 
-      const permItems = allPermsOk ? `
-        <div class="perm-row"><span>SMS 수신 · 읽기 · 발신</span><span class="perm-ok">허용됨</span></div>
-        <div class="perm-row"><span>전화/SIM 상태 (SIM 1 · SIM 2)</span><span class="perm-ok">허용됨</span></div>
-        <div class="perm-row"><span>상시 감시 서비스 (잠금화면 비표시)</span><span class="perm-ok">실행 중</span></div>
-        <div class="perm-row"><span>배터리 최적화 제외</span><span class="perm-ok">해제됨</span></div>
-      ` : `
-        <div class="perm-row"><span>SMS 수신 · 읽기 · 발신</span><span class="perm-missing">필수 허용 필요</span></div>
-        <div class="perm-row"><span>전화/SIM 상태 (SIM 1 · SIM 2)</span><span class="perm-missing">필수 허용 필요</span></div>
-        <div class="perm-row"><span>상시 감시 서비스</span><span class="perm-missing">대기 중</span></div>
-        <button class="btn-danger" style="margin-top:4px;" onclick="setScenario('normal');showToast('필수 권한 허용 완료')">필수 권한 한 번에 허용</button>
-      `;
-
       return `
-        <!-- 1. 슬림해진 상단 마스터 ON/OFF 바 -->
         <div class="master-slim">
           <div class="master-slim-left">
             <span class="status-dot-pill ${state.masterOn ? '' : 'paused'}">
-              <span class="dot"></span>
-              ${state.masterOn ? '전달 ON' : '일시중지'}
+              <span class="dot"></span>${state.masterOn ? '전달 ON' : '일시중지'}
             </span>
             <span class="sim-compact-badge">SIM 1 · SIM 2</span>
           </div>
           <button class="switch ${state.masterOn ? 'on' : ''}" onclick="state.masterOn=!state.masterOn;render();"></button>
         </div>
 
-        <!-- 2. 슬림해진 요약 바 (평소 작게, 실패 발생 시 아래 경고 카드 자동 펼침) -->
         <div class="metrics-compact-row">
-          <div class="metric-pill-card success" onclick="navigateTab('history', 'ok')">
-            <span class="metric-label">성공</span>
-            <span class="metric-num">${okCount}</span>
-          </div>
-          <div class="metric-pill-card failed ${failCount > 0 ? 'has-error' : ''}" onclick="navigateTab('history', 'fail')">
-            <span class="metric-label">실패</span>
-            <span class="metric-num">${failCount}</span>
-          </div>
-          <div class="metric-pill-card rules" onclick="navigateTab('rules')">
-            <span class="metric-label">규칙</span>
-            <span class="metric-num">${activeRules}</span>
-          </div>
+          <div class="metric-pill-card success" onclick="navigateTab('history', 'ok')"><span class="metric-label">성공</span><span class="metric-num">${okCount}</span></div>
+          <div class="metric-pill-card failed ${failCount > 0 ? 'has-error' : ''}" onclick="navigateTab('history', 'fail')"><span class="metric-label">실패</span><span class="metric-num">${failCount}</span></div>
+          <div class="metric-pill-card rules" onclick="navigateTab('rules')"><span class="metric-label">규칙</span><span class="metric-num">${activeRules}</span></div>
         </div>
 
         ${failureBanner}
 
-        <!-- 3. 권한 및 듀얼 SIM / 수신 채널 (정상일 때 기본 접힘) -->
-        <div class="collapsible-card ${allPermsOk ? '' : 'warning'}">
+        <div class="collapsible-card">
           <button class="collapsible-header" onclick="state.permsExpanded=!state.permsExpanded;render();">
             <div class="collapsible-header-left">
               <span>권한 · 듀얼 SIM · 감시 채널</span>
-              <span class="check-badge ${allPermsOk ? '' : 'warn'}">
-                ${allPermsOk ? '모두 정상' : '설정 필요'}
-              </span>
+              <span class="check-badge">모두 정상</span>
             </div>
-            <span style="font-size:12px;color:var(--muted);">${state.permsExpanded ? '▲' : '▾'}</span>
+            <span style="font-size:12px;">${state.permsExpanded ? '▲' : '▾'}</span>
           </button>
-          ${state.permsExpanded ? `<div class="collapsible-body">${permItems}</div>` : ''}
-        </div>
-
-        <!-- 4. 필터 칩 + 최근 전달 내역 -->
-        <div class="chip-strip">
-          <button class="chip ${state.homeChip === 'all' ? 'selected' : ''}" onclick="state.homeChip='all';render();">전체</button>
-          <button class="chip ${state.homeChip === 'ok' ? 'selected' : ''}" onclick="state.homeChip='ok';render();">성공</button>
-          <button class="chip ${state.homeChip === 'fail' ? 'selected' : ''}" onclick="state.homeChip='fail';render();">실패 (${failCount})</button>
+          ${state.permsExpanded ? `
+            <div class="collapsible-body">
+              <div class="perm-row"><span>SMS 수신 · 읽기 · 발신</span><span class="perm-ok">허용됨</span></div>
+              <div class="perm-row"><span>전화/SIM 상태 (SIM 1 · SIM 2)</span><span class="perm-ok">허용됨</span></div>
+              <div class="perm-row"><span>상시 감시 서비스 (잠금화면 비표시)</span><span class="perm-ok">실행 중</span></div>
+            </div>
+          ` : ''}
         </div>
 
         <div class="section-header">
@@ -987,31 +1395,6 @@
             </div>
           </div>
         `).join('')}
-
-        <!-- 5. 알림 & 수신 진단 (컴팩트) -->
-        <div class="collapsible-card">
-          <button class="collapsible-header" onclick="state.diagExpanded=!state.diagExpanded;render();">
-            <div class="collapsible-header-left">
-              <span>알림 설정 · 수신 감지 진단</span>
-            </div>
-            <span style="font-size:12px;color:var(--muted);">${state.diagExpanded ? '▲' : '▾'}</span>
-          </button>
-          ${state.diagExpanded ? `
-            <div class="collapsible-body">
-              <div class="perm-row">
-                <span>전달 완료 시 상단바 알림</span>
-                <button class="switch ${state.notifySuccess ? 'on' : ''}" onclick="state.notifySuccess=!state.notifySuccess;render();"></button>
-              </div>
-              <div class="perm-row">
-                <span>실패 시 즉시 푸시 알림</span>
-                <button class="switch ${state.notifyFailure ? 'on' : ''}" onclick="state.notifyFailure=!state.notifyFailure;render();"></button>
-              </div>
-              <div class="perm-row" style="color:var(--muted);margin-top:4px;">
-                <span>최근 감지: SMS 브로드캐스트 · 1588-1688 (전달됨)</span>
-              </div>
-            </div>
-          ` : ''}
-        </div>
       `;
     }
 
@@ -1019,18 +1402,18 @@
       return `
         <div class="section-header">
           <h3>등록된 규칙 (${sampleRules.length}개)</h3>
-          <button class="proto-btn active" style="padding:5px 12px;" onclick="showToast('규칙 테스트 시뮬레이터')">규칙 테스트</button>
+          <button class="proto-btn active" style="padding:6px 12px;" onclick="openRuleEditor(state.editorStyle)">+ 규칙 추가</button>
         </div>
         ${sampleRules.map(r => `
-          <div class="bento-card" style="opacity:${r.enabled ? 1 : 0.6};">
+          <div class="bento-card">
             <div class="log-row">
               <div class="log-main">
                 <div class="log-title">${r.name}</div>
-                <div class="log-sub" style="color:var(--success-accent);font-weight:600;">전달 대상: ${r.target}</div>
+                <div class="log-sub" style="color:var(--success-accent);font-weight:700;">전달 대상: ${r.target}</div>
               </div>
               <button class="switch ${r.enabled ? 'on' : ''}" onclick="rEnabledToggle(${r.id})"></button>
             </div>
-            <span class="rule-sim-pill">SIM: ${r.sim}</span>
+            <span class="rule-sim-pill">${r.sim}</span>
             <div style="font-size:11px;color:var(--muted);">발신: ${r.sender} · 포함: ${r.keywords}</div>
           </div>
         `).join('')}
@@ -1038,8 +1421,8 @@
     }
 
     function rEnabledToggle(id) {
-      const target = sampleRules.find(r => r.id === id);
-      if (target) target.enabled = !target.enabled;
+      const t = sampleRules.find(r => r.id === id);
+      if (t) t.enabled = !t.enabled;
       render();
     }
 
@@ -1055,12 +1438,6 @@
           <button class="chip ${state.historyFilter === 'ok' ? 'selected' : ''}" onclick="state.historyFilter='ok';render();">성공 (${okCount})</button>
           <button class="chip ${state.historyFilter === 'fail' ? 'selected' : ''}" onclick="state.historyFilter='fail';render();">실패 (${failCount})</button>
         </div>
-        ${state.historyFilter === 'fail' && failCount > 0 ? `
-          <div class="failure-alert-banner">
-            <div class="failure-alert-title">실패 내역 ${failCount}건</div>
-            <button class="btn-danger" onclick="showToast('실패 ${failCount}건 일괄 재전송')">모두 재전송</button>
-          </div>
-        ` : ''}
         ${list.map(l => `
           <div class="bento-card">
             <div class="log-row">
@@ -1073,12 +1450,6 @@
                 <span class="pill-status ${l.status === 'ok' ? 'ok' : 'fail'}">${l.status === 'ok' ? '성공' : '실패'}</span>
               </div>
             </div>
-            ${l.status === 'fail' ? `
-              <div style="background:var(--failed-bg);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <span style="font-size:11px;color:var(--failed-accent);font-weight:600;">${l.reason}</span>
-                <button class="btn-outline-danger" style="padding:4px 9px;" onclick="showToast('재전송 요청됨')">재전송</button>
-              </div>
-            ` : ''}
           </div>
         `).join('')}
       `;
