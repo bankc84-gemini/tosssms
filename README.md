@@ -1,4 +1,4 @@
-# TossSMS 전달기 (`v0.3.0`)
+# TossSMS 전달기 (`v0.3.1`)
 
 갤럭시 S26(Android / One UI) 환경에서 **수신된 SMS · LMS · MMS · RCS(채팅+) 메시지를 사용자가 지정한 필터 조건 및 듀얼 SIM 규칙에 맞춰 특정 전화번호로 자동 전달**하고, **전체 전달 내역과 실패 내역을 분리해 관리·재전송**할 수 있는 Android 앱입니다.
 
@@ -30,11 +30,15 @@
   - `NotificationListenerService` (RCS / 채팅+ 보조 감지)
 - **UI 프로토타입**: [`docs/ui-prototype/index.html`](docs/ui-prototype/index.html)
 - **빌드 환경**: Gradle `9.3.1`, Android Gradle Plugin `9.1.0`, `compileSdk = 36`, `targetSdk = 36`, `minSdk = 28`
-- **패키지 / 버전**: `com.tosssms.app` / `versionCode = 5`, `versionName = "0.3.0"`
+- **패키지 / 버전**: `com.tosssms.app` / `versionCode = 6`, `versionName = "0.3.1"`
 
 ---
 
 ## 3. 버전별 주요 구현 및 변경 이력
+
+### `v0.3.1` (필터 추가 시안 A 고대비 UI 적용)
+- `RulesScreen`: 규칙 추가/수정 화면을 **화이트 4개 섹션 카드(기본 정보 · 듀얼 SIM · 발신/키워드 · 옵션/형식)** + **고대비 칩** + **하단 고정 취소/저장 바**로 개편해 라이트 테마 시인성 개선
+- `RuleTestDialog` 시뮬레이터 칩 역시 고대비 스타일 통일
 
 ### `v0.3.0` (UI 프로토타입 반영, 테마 직접 설정, 뒤로가기 개선)
 - `ThemeMode` (`LIGHT` 기본값 / `DARK` / `SYSTEM`) 및 우측 상단 `⚙` 앱 설정 다이얼로그 추가
@@ -70,4 +74,4 @@
   1. `buildCsvContent includes UTF-8 BOM, headers, and escaped values`
 
 ### APK 빌드 (`gradle assembleDebug`)
-- **출력 파일**: `D:\dev\tosssms\app\build\outputs\apk\debug\TossSMS-0.3.0-debug.apk`
+- **출력 파일**: `D:\dev\tosssms\app\build\outputs\apk\debug\TossSMS-0.3.1-debug.apk`
