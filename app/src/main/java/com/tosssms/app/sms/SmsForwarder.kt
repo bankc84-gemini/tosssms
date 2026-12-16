@@ -14,6 +14,7 @@ import com.tosssms.app.data.local.ForwardLogEntity
 import com.tosssms.app.data.local.ForwardRuleEntity
 import com.tosssms.app.data.model.ForwardStatus
 import com.tosssms.app.data.repository.SmsForwardRepository
+import com.tosssms.app.domain.FilterEngine
 
 class SmsForwarder(
     private val context: Context,
@@ -94,8 +95,8 @@ class SmsForwarder(
             return
         }
 
-        val trimmedTarget = log.targetNumber.trim()
-        if (trimmedTarget.isEmpty()) {
+        val dialableTarget = FilterEngine.formatDialableNumber(log.targetNumber)
+        if (dialableTarget.isEmpty()) {
             markImmediateFailure(
                 log = log,
                 errorCode = SmsErrorMapper.ERROR_INVALID_NUMBER,
@@ -132,22 +133,49 @@ class SmsForwarder(
                 sentIntents.add(pendingIntent)
             }
 
+            // 한국 통신사는 3파트 초과 장문 SMS 분할 발송을 거부하는 경우가 있어 3파트 단위로 묶어 전송한다.
+            val maxPartsPerBatch = 3
             if (totalParts == 1) {
                 smsManager.sendTextMessage(
-                    trimmedTarget,
+                    dialableTarget,
                     null,
                     parts.firstOrNull() ?: log.forwardedMessage,
                     sentIntents.first(),
                     null
                 )
-            } else {
+            } else if (totalParts <= maxPartsPerBatch) {
                 smsManager.sendMultipartTextMessage(
-                    trimmedTarget,
+                    dialableTarget,
                     null,
                     parts,
                     sentIntents,
                     null
                 )
+            } else {
+                var offset = 0
+                while (offset < totalParts) {
+                    val end = minOf(offset + maxPartsPerBatch, totalParts)
+                    val batchParts = ArrayList(parts.subList(offset, end))
+                    val batchIntents = ArrayList(sentIntents.subList(offset, end))
+                    if (batchParts.size == 1) {
+                        smsManager.sendTextMessage(
+                            dialableTarget,
+                            null,
+                            batchParts.first(),
+                            batchIntents.first(),
+                            null
+                        )
+                    } else {
+                        smsManager.sendMultipartTextMessage(
+                            dialableTarget,
+                            null,
+                            batchParts,
+                            batchIntents,
+                            null
+                        )
+                    }
+                    offset = end
+                }
             }
         } catch (t: Throwable) {
             val detail = t.message?.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
@@ -182,7 +210,9 @@ class SmsForwarder(
     private fun resolveSmsManager(subscriptionId: Int): SmsManager {
         val validSubId = subscriptionId != ForwardRuleEntity.SUBSCRIPTION_AUTO &&
             subscriptionId != SubscriptionManager.INVALID_SUBSCRIPTION_ID &&
-            subscriptionId > 0
+            subscriptionId != Int.MAX_VALUE &&
+            subscriptionId > 0 &&
+            (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || SubscriptionManager.isValidSubscriptionId(subscriptionId))
 
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val base = context.getSystemService(SmsManager::class.java)

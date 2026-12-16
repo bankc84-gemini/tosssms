@@ -33,9 +33,23 @@ class AppPreferences(context: Context) {
         _notifyOnFailure.value = enabled
     }
 
+    fun getLastProcessedSmsId(): Long = prefs.getLong(KEY_LAST_SMS_ID, -1L)
+
+    fun setLastProcessedSmsId(id: Long) {
+        prefs.edit().putLong(KEY_LAST_SMS_ID, id).apply()
+    }
+
+    fun getLastProcessedMmsId(): Long = prefs.getLong(KEY_LAST_MMS_ID, -1L)
+
+    fun setLastProcessedMmsId(id: Long) {
+        prefs.edit().putLong(KEY_LAST_MMS_ID, id).apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "tosssms_prefs"
         private const val KEY_MASTER_ENABLED = "master_enabled"
         private const val KEY_NOTIFY_ON_FAILURE = "notify_on_failure"
+        private const val KEY_LAST_SMS_ID = "last_processed_sms_id"
+        private const val KEY_LAST_MMS_ID = "last_processed_mms_id"
     }
 }

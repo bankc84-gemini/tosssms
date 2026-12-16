@@ -4,6 +4,7 @@ import android.app.Application
 import com.tosssms.app.data.local.AppDatabase
 import com.tosssms.app.data.preferences.AppPreferences
 import com.tosssms.app.data.repository.SmsForwardRepository
+import com.tosssms.app.domain.IncomingMessageProcessor
 import com.tosssms.app.sms.NotificationHelper
 import com.tosssms.app.sms.SmsForwarder
 
@@ -25,6 +26,11 @@ class AppContainer(application: Application) {
         context = application,
         repository = repository,
         notificationHelper = notificationHelper
+    )
+
+    val incomingProcessor: IncomingMessageProcessor = IncomingMessageProcessor(
+        repository = repository,
+        smsForwarder = smsForwarder
     )
 }
 

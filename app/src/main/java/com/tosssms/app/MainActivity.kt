@@ -10,9 +10,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Rule
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Rule
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -107,7 +107,7 @@ private fun TossSmsRootScreen(viewModel: MainViewModel) {
         viewModel.refreshEnvironment(context)
     }
 
-    // 앱이 포그라운드로 돌아올 때마다 권한 및 SIM 상태를 최신화
+    // 앱이 포그라운드로 돌아올 때마다 권한, 감시 서비스, SIM 상태를 최신화
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -141,7 +141,7 @@ private fun TossSmsRootScreen(viewModel: MainViewModel) {
                 MainTab.entries.forEach { tab ->
                     val icon = when (tab) {
                         MainTab.HOME -> Icons.Default.Home
-                        MainTab.RULES -> Icons.Default.Rule
+                        MainTab.RULES -> Icons.AutoMirrored.Filled.Rule
                         MainTab.HISTORY -> Icons.Default.History
                     }
                     NavigationBarItem(
@@ -171,7 +171,7 @@ private fun TossSmsRootScreen(viewModel: MainViewModel) {
         when (uiState.selectedTab) {
             MainTab.HOME -> HomeScreen(
                 uiState = uiState,
-                onToggleMaster = viewModel::setMasterEnabled,
+                onToggleMaster = { enabled -> viewModel.setMasterEnabled(context, enabled) },
                 onToggleNotifyFailure = viewModel::setNotifyOnFailure,
                 onRequestPermissions = {
                     permissionLauncher.launch(PermissionHelper.requiredRuntimePermissions())
@@ -183,9 +183,17 @@ private fun TossSmsRootScreen(viewModel: MainViewModel) {
                         context.startActivity(PermissionHelper.createAppSettingsIntent(context))
                     }
                 },
+                onOpenNotificationListenerSettings = {
+                    runCatching {
+                        context.startActivity(PermissionHelper.createNotificationListenerSettingsIntent())
+                    }.onFailure {
+                        context.startActivity(PermissionHelper.createAppSettingsIntent(context))
+                    }
+                },
                 onOpenAppSettings = {
                     context.startActivity(PermissionHelper.createAppSettingsIntent(context))
                 },
+                onClearDiagnostics = viewModel::clearDiagnostics,
                 onOpenRules = { viewModel.selectTab(MainTab.RULES) },
                 onOpenFailures = viewModel::openFailureHistory,
                 modifier = Modifier.padding(innerPadding)

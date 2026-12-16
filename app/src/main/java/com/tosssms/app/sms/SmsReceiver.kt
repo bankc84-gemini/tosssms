@@ -8,7 +8,7 @@ import android.provider.Telephony
 import android.telephony.SubscriptionManager
 import com.tosssms.app.TossSmsApplication
 import com.tosssms.app.data.local.ForwardRuleEntity
-import com.tosssms.app.domain.FilterEngine
+import com.tosssms.app.domain.MessageSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,27 +36,13 @@ class SmsReceiver : BroadcastReceiver() {
 
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                val repo = app.container.repository
-                if (!repo.isMasterEnabled()) return@launch
-
-                val activeRules = repo.getEnabledRules()
-                if (activeRules.isEmpty()) return@launch
-
                 for ((sender, bodyBuilder) in groupedBodies) {
-                    val fullBody = bodyBuilder.toString()
-                    val matchedTasks = FilterEngine.evaluateRules(activeRules, sender, fullBody)
-                    for (task in matchedTasks) {
-                        for (target in task.targetNumbers) {
-                            app.container.smsForwarder.forwardNewSms(
-                                rule = task.rule,
-                                senderNumber = sender,
-                                targetNumber = target,
-                                originalMessage = fullBody,
-                                formattedMessage = task.formattedMessage,
-                                incomingSubscriptionId = subscriptionId
-                            )
-                        }
-                    }
+                    app.container.incomingProcessor.processIncomingMessage(
+                        source = MessageSource.SMS_BROADCAST,
+                        sender = sender,
+                        body = bodyBuilder.toString(),
+                        subscriptionId = subscriptionId
+                    )
                 }
             } finally {
                 pendingResult.finish()
@@ -70,15 +56,21 @@ class SmsReceiver : BroadcastReceiver() {
                 SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX,
                 SubscriptionManager.INVALID_SUBSCRIPTION_ID
             )
-            if (subFromExtra != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+            if (isValidSubId(subFromExtra)) {
                 return subFromExtra
             }
         }
         val legacySub = intent.getIntExtra("subscription", SubscriptionManager.INVALID_SUBSCRIPTION_ID)
-        return if (legacySub != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+        return if (isValidSubId(legacySub)) {
             legacySub
         } else {
             ForwardRuleEntity.SUBSCRIPTION_AUTO
         }
+    }
+
+    private fun isValidSubId(subId: Int): Boolean {
+        return subId != SubscriptionManager.INVALID_SUBSCRIPTION_ID &&
+            subId != Int.MAX_VALUE &&
+            subId > 0
     }
 }

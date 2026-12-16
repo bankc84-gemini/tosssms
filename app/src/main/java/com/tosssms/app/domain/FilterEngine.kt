@@ -35,7 +35,22 @@ object FilterEngine {
     }
 
     /**
-     * 한국 국가번호(+82) 및 하이픈/공백을 정규화하여 번호 비교 정확도를 높인다.
+     * SmsManager 발송용 전화번호 정제 (하이픈/공백/괄호 제거, 선행 +만 허용).
+     */
+    fun formatDialableNumber(number: String): String {
+        val trimmed = number.trim()
+        if (trimmed.isEmpty()) return ""
+        return buildString {
+            trimmed.forEachIndexed { index, ch ->
+                if (ch.isDigit() || (ch == '+' && index == 0)) {
+                    append(ch)
+                }
+            }
+        }
+    }
+
+    /**
+     * 한국 국가번호(+82 / 82) 및 하이픈/공백을 정규화하여 번호 비교 정확도를 높인다.
      */
     fun normalizePhoneNumber(number: String): String {
         val trimmed = number.trim()
@@ -46,17 +61,12 @@ object FilterEngine {
             return trimmed.lowercase()
         }
 
-        val cleaned = buildString {
-            trimmed.forEachIndexed { index, ch ->
-                if (ch.isDigit() || (ch == '+' && index == 0)) {
-                    append(ch)
-                }
-            }
-        }
+        val cleaned = formatDialableNumber(trimmed)
 
         return when {
             cleaned.startsWith("+820") -> "0" + cleaned.removePrefix("+820")
             cleaned.startsWith("+82") -> "0" + cleaned.removePrefix("+82")
+            cleaned.length >= 11 && cleaned.startsWith("821") -> "0" + cleaned.removePrefix("82")
             else -> cleaned
         }
     }

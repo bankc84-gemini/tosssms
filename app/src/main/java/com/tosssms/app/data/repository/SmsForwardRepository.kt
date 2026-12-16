@@ -23,6 +23,12 @@ class SmsForwardRepository(
     fun isNotifyOnFailure(): Boolean = preferences.isNotifyOnFailure()
     fun setNotifyOnFailure(enabled: Boolean) = preferences.setNotifyOnFailure(enabled)
 
+    fun getLastProcessedSmsId(): Long = preferences.getLastProcessedSmsId()
+    fun setLastProcessedSmsId(id: Long) = preferences.setLastProcessedSmsId(id)
+
+    fun getLastProcessedMmsId(): Long = preferences.getLastProcessedMmsId()
+    fun setLastProcessedMmsId(id: Long) = preferences.setLastProcessedMmsId(id)
+
     fun observeAllRules(): Flow<List<ForwardRuleEntity>> = ruleDao.observeAllRules()
     fun observeEnabledRuleCount(): Flow<Int> = ruleDao.observeEnabledRuleCount()
     suspend fun getEnabledRules(): List<ForwardRuleEntity> = ruleDao.getEnabledRules()

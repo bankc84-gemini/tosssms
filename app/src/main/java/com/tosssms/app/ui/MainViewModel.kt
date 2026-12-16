@@ -8,6 +8,8 @@ import com.tosssms.app.AppContainer
 import com.tosssms.app.data.local.ForwardLogEntity
 import com.tosssms.app.data.local.ForwardRuleEntity
 import com.tosssms.app.data.model.ForwardStatus
+import com.tosssms.app.domain.DiagnosticEvent
+import com.tosssms.app.sms.SmsMonitorService
 import com.tosssms.app.util.PermissionHelper
 import com.tosssms.app.util.PermissionStatusSnapshot
 import com.tosssms.app.util.SimSlotInfo
@@ -34,8 +36,10 @@ enum class HistoryFilter(val label: String) {
 data class MainUiState(
     val masterEnabled: Boolean = true,
     val notifyOnFailure: Boolean = true,
+    val monitorRunning: Boolean = false,
     val rules: List<ForwardRuleEntity> = emptyList(),
     val logs: List<ForwardLogEntity> = emptyList(),
+    val diagnostics: List<DiagnosticEvent> = emptyList(),
     val todaySuccessCount: Int = 0,
     val todayFailureCount: Int = 0,
     val totalFailureCount: Int = 0,
@@ -49,7 +53,8 @@ data class MainUiState(
         readSmsGranted = false,
         readPhoneStateGranted = false,
         postNotificationsGranted = false,
-        ignoringBatteryOptimizations = false
+        ignoringBatteryOptimizations = false,
+        notificationListenerEnabled = false
     ),
     val activeSims: List<SimSlotInfo> = emptyList(),
     val snackbarMessage: String? = null
@@ -83,12 +88,13 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     private val repo = container.repository
     private val forwarder = container.smsForwarder
+    private val processor = container.incomingProcessor
 
     private val selectedTab = MutableStateFlow(MainTab.HOME)
     private val historyFilter = MutableStateFlow(HistoryFilter.ALL)
     private val searchQuery = MutableStateFlow("")
     private val permissionStatus = MutableStateFlow(
-        PermissionStatusSnapshot(false, false, false, false, false, false)
+        PermissionStatusSnapshot(false, false, false, false, false, false, false)
     )
     private val activeSims = MutableStateFlow<List<SimSlotInfo>>(emptyList())
     private val snackbarMessage = MutableStateFlow<String?>(null)
@@ -108,6 +114,13 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         repo.observeUnacknowledgedFailureCount()
     ) { todaySuccess, todayFail, totalFail, unackFail ->
         CountsSnapshot(todaySuccess, todayFail, totalFail, unackFail)
+    }
+
+    private val serviceAndDiagFlow = combine(
+        SmsMonitorService.isRunning,
+        processor.diagnostics
+    ) { running, diagnostics ->
+        running to diagnostics
     }
 
     private val uiControlFlow = combine(
@@ -135,6 +148,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         repo.observeAllRules(),
         repo.observeAllLogs(),
         countsFlow,
+        serviceAndDiagFlow,
         uiControlFlow
     ) { values ->
         @Suppress("UNCHECKED_CAST")
@@ -145,13 +159,17 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         @Suppress("UNCHECKED_CAST")
         val logs = values[3] as List<ForwardLogEntity>
         val counts = values[4] as CountsSnapshot
-        val controls = values[5] as UiControlsSnapshot
+        @Suppress("UNCHECKED_CAST")
+        val serviceAndDiag = values[5] as Pair<Boolean, List<DiagnosticEvent>>
+        val controls = values[6] as UiControlsSnapshot
 
         MainUiState(
             masterEnabled = master,
             notifyOnFailure = notifyFailure,
+            monitorRunning = serviceAndDiag.first,
             rules = rules,
             logs = logs,
+            diagnostics = serviceAndDiag.second,
             todaySuccessCount = counts.todaySuccess,
             todayFailureCount = counts.todayFailure,
             totalFailureCount = counts.totalFailure,
@@ -172,6 +190,9 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     fun refreshEnvironment(context: Context) {
         permissionStatus.value = PermissionHelper.inspectStatus(context)
         activeSims.value = PermissionHelper.getActiveSims(context)
+        if (repo.isMasterEnabled()) {
+            SmsMonitorService.startIfPermitted(context)
+        }
     }
 
     fun selectTab(tab: MainTab) {
@@ -191,13 +212,23 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         searchQuery.value = query
     }
 
-    fun setMasterEnabled(enabled: Boolean) {
+    fun setMasterEnabled(context: Context, enabled: Boolean) {
         repo.setMasterEnabled(enabled)
-        showMessage(if (enabled) "SMS 자동 전달이 활성화되었습니다." else "SMS 자동 전달이 일시중지되었습니다.")
+        if (enabled) {
+            SmsMonitorService.startIfPermitted(context)
+            showMessage("SMS/LMS 자동 전달이 활성화되었습니다.")
+        } else {
+            SmsMonitorService.stop(context)
+            showMessage("SMS/LMS 자동 전달이 일시중지되었습니다.")
+        }
     }
 
     fun setNotifyOnFailure(enabled: Boolean) {
         repo.setNotifyOnFailure(enabled)
+    }
+
+    fun clearDiagnostics() {
+        processor.clearDiagnostics()
     }
 
     fun saveRule(rule: ForwardRuleEntity) {

@@ -44,8 +44,16 @@ class FilterEngineTest {
     fun `normalizePhoneNumber normalizes Korean international prefix and hyphens`() {
         assertEquals("01012345678", FilterEngine.normalizePhoneNumber("+82 10-1234-5678"))
         assertEquals("01012345678", FilterEngine.normalizePhoneNumber("+82010-1234-5678"))
+        assertEquals("01012345678", FilterEngine.normalizePhoneNumber("821012345678"))
         assertEquals("01012345678", FilterEngine.normalizePhoneNumber("010 1234 5678"))
         assertEquals("toss", FilterEngine.normalizePhoneNumber("Toss"))
+    }
+
+    @Test
+    fun `formatDialableNumber strips hyphens and spaces while keeping leading plus`() {
+        assertEquals("01012345678", FilterEngine.formatDialableNumber("010-1234-5678"))
+        assertEquals("+821012345678", FilterEngine.formatDialableNumber(" +82 10-1234-5678 "))
+        assertEquals("15881688", FilterEngine.formatDialableNumber("1588-1688"))
     }
 
     @Test

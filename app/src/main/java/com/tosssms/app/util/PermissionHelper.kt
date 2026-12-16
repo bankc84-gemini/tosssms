@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.telephony.SubscriptionManager
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
 data class PermissionStatusSnapshot(
@@ -18,10 +19,11 @@ data class PermissionStatusSnapshot(
     val readSmsGranted: Boolean,
     val readPhoneStateGranted: Boolean,
     val postNotificationsGranted: Boolean,
-    val ignoringBatteryOptimizations: Boolean
+    val ignoringBatteryOptimizations: Boolean,
+    val notificationListenerEnabled: Boolean
 ) {
     val allCoreGranted: Boolean
-        get() = receiveSmsGranted && sendSmsGranted
+        get() = receiveSmsGranted && sendSmsGranted && readSmsGranted
 }
 
 data class SimSlotInfo(
@@ -54,6 +56,9 @@ object PermissionHelper {
         } else {
             true
         }
+        val listenerEnabled = NotificationManagerCompat
+            .getEnabledListenerPackages(context)
+            .contains(context.packageName)
 
         return PermissionStatusSnapshot(
             receiveSmsGranted = isGranted(context, Manifest.permission.RECEIVE_SMS),
@@ -61,7 +66,8 @@ object PermissionHelper {
             readSmsGranted = isGranted(context, Manifest.permission.READ_SMS),
             readPhoneStateGranted = isGranted(context, Manifest.permission.READ_PHONE_STATE),
             postNotificationsGranted = notifGranted,
-            ignoringBatteryOptimizations = ignoringBattery
+            ignoringBatteryOptimizations = ignoringBattery,
+            notificationListenerEnabled = listenerEnabled
         )
     }
 
@@ -83,6 +89,12 @@ object PermissionHelper {
     fun createAppSettingsIntent(context: Context): Intent {
         return Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
             data = Uri.fromParts("package", context.packageName, null)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+
+    fun createNotificationListenerSettingsIntent(): Intent {
+        return Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     }
