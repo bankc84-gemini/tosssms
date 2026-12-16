@@ -1,5 +1,6 @@
 package com.tosssms.app.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,32 +21,27 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DoneAll
-import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -89,7 +85,9 @@ fun HistoryScreen(
     val filteredLogs = uiState.filteredLogs
 
     Column(
-        modifier = modifier.fillMaxSize()
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
     ) {
         // 상단 타이틀 + 내보내기 / 정리 메뉴
         Row(
@@ -134,7 +132,7 @@ fun HistoryScreen(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("전체 내역 삭제", color = MaterialTheme.colorScheme.error) },
+                            text = { Text("전체 내역 삭제", color = StatusColors.Failed) },
                             onClick = {
                                 showMenu = false
                                 showClearConfirm = true
@@ -145,7 +143,7 @@ fun HistoryScreen(
             }
         }
 
-        // 상태 필터 칩 (전체 / 성공 / 실패)
+        // Bento 상태 필터 알약 칩 (전체 / 성공 / 실패)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -158,26 +156,34 @@ fun HistoryScreen(
                     HistoryFilter.SUCCESS -> uiState.totalSuccessCount
                     HistoryFilter.FAILED -> uiState.totalFailureCount
                 }
-                FilterChip(
-                    selected = uiState.historyFilter == filter,
-                    onClick = { onSelectFilter(filter) },
-                    label = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text("${filter.label} ($count)")
-                            if (filter == HistoryFilter.FAILED && uiState.unacknowledgedFailureCount > 0) {
-                                Badge(
-                                    containerColor = StatusColors.Failed,
-                                    contentColor = Color.White
-                                ) {
-                                    Text("${uiState.unacknowledgedFailureCount}")
-                                }
+                val selected = uiState.historyFilter == filter
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                    border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    modifier = Modifier.clickable { onSelectFilter(filter) }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text(
+                            text = "${filter.label} ($count)",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                        )
+                        if (filter == HistoryFilter.FAILED && uiState.unacknowledgedFailureCount > 0) {
+                            Badge(
+                                containerColor = StatusColors.Failed,
+                                contentColor = Color.White
+                            ) {
+                                Text("${uiState.unacknowledgedFailureCount}")
                             }
                         }
                     }
-                )
+                }
             }
         }
 
@@ -194,16 +200,19 @@ fun HistoryScreen(
                     }
                 }
             },
+            shape = RoundedCornerShape(14.dp),
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .padding(horizontal = 16.dp, vertical = 6.dp)
         )
 
         // 실패 탭 전용 일괄 관리 배너
         if (uiState.historyFilter == HistoryFilter.FAILED && uiState.totalFailureCount > 0) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = StatusColors.FailedContainer),
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = StatusColors.FailedContainer,
+                border = BorderStroke(1.dp, Color(0xFFF2C8BC)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 6.dp)
@@ -318,7 +327,7 @@ fun HistoryScreen(
                         showClearConfirm = false
                     }
                 ) {
-                    Text("모두 삭제", color = MaterialTheme.colorScheme.error)
+                    Text("모두 삭제", color = StatusColors.Failed)
                 }
             },
             dismissButton = {
@@ -337,17 +346,19 @@ private fun LogCard(
     onClick: () -> Unit,
     onRetry: () -> Unit
 ) {
-    val (badgeBg, badgeFg, icon) = when (log.status) {
-        ForwardStatus.SUCCESS -> Triple(StatusColors.SuccessContainer, StatusColors.Success, Icons.Default.CheckCircle)
-        ForwardStatus.FAILED -> Triple(StatusColors.FailedContainer, StatusColors.Failed, Icons.Default.Error)
-        ForwardStatus.PENDING -> Triple(StatusColors.PendingContainer, StatusColors.Pending, Icons.Default.Schedule)
+    val (pillBg, pillText) = when (log.status) {
+        ForwardStatus.SUCCESS -> StatusColors.Success to "성공"
+        ForwardStatus.FAILED -> StatusColors.Failed to "실패"
+        ForwardStatus.PENDING -> StatusColors.Pending to "전송중"
     }
 
-    Card(
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            .clickable(onClick = onClick)
     ) {
         Column(
             modifier = Modifier
@@ -362,33 +373,25 @@ private fun LogCard(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(badgeBg)
-                            .padding(horizontal = 8.dp, vertical = 3.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = pillBg
                     ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = badgeFg,
-                            modifier = Modifier.size(14.dp)
-                        )
                         Text(
-                            text = log.status.label,
+                            text = pillText,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = badgeFg
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
                         )
                     }
                     Text(
                         text = log.ruleName,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -404,7 +407,7 @@ private fun LogCard(
             Text(
                 text = "${log.senderNumber}  →  ${log.targetNumber}",
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Bold
             )
 
             Text(
@@ -419,7 +422,7 @@ private fun LogCard(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(10.dp))
                         .background(StatusColors.FailedContainer)
                         .padding(10.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -527,11 +530,11 @@ private fun LogDetailDialog(
                     Icon(
                         Icons.Default.Delete,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
+                        tint = StatusColors.Failed,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(2.dp))
-                    Text("삭제", color = MaterialTheme.colorScheme.error)
+                    Text("삭제", color = StatusColors.Failed)
                 }
                 if (log.status == ForwardStatus.FAILED) {
                     Button(onClick = onRetry) {

@@ -36,6 +36,7 @@ enum class HistoryFilter(val label: String) {
 data class MainUiState(
     val masterEnabled: Boolean = true,
     val notifyOnFailure: Boolean = true,
+    val notifyOnSuccess: Boolean = true,
     val monitorRunning: Boolean = false,
     val rules: List<ForwardRuleEntity> = emptyList(),
     val logs: List<ForwardLogEntity> = emptyList(),
@@ -118,9 +119,10 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     private val serviceAndDiagFlow = combine(
         SmsMonitorService.isRunning,
-        processor.diagnostics
-    ) { running, diagnostics ->
-        running to diagnostics
+        processor.diagnostics,
+        repo.notifyOnSuccess
+    ) { running, diagnostics, notifySuccess ->
+        Triple(running, diagnostics, notifySuccess)
     }
 
     private val uiControlFlow = combine(
@@ -160,12 +162,13 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         val logs = values[3] as List<ForwardLogEntity>
         val counts = values[4] as CountsSnapshot
         @Suppress("UNCHECKED_CAST")
-        val serviceAndDiag = values[5] as Pair<Boolean, List<DiagnosticEvent>>
+        val serviceAndDiag = values[5] as Triple<Boolean, List<DiagnosticEvent>, Boolean>
         val controls = values[6] as UiControlsSnapshot
 
         MainUiState(
             masterEnabled = master,
             notifyOnFailure = notifyFailure,
+            notifyOnSuccess = serviceAndDiag.third,
             monitorRunning = serviceAndDiag.first,
             rules = rules,
             logs = logs,
@@ -225,6 +228,10 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setNotifyOnFailure(enabled: Boolean) {
         repo.setNotifyOnFailure(enabled)
+    }
+
+    fun setNotifyOnSuccess(enabled: Boolean) {
+        repo.setNotifyOnSuccess(enabled)
     }
 
     fun clearDiagnostics() {

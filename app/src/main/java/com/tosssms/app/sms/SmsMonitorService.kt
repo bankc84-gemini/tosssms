@@ -1,6 +1,7 @@
 package com.tosssms.app.sms
 
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -93,6 +94,7 @@ class SmsMonitorService : Service() {
             .setContentTitle("TossSMS 감시 중")
             .setContentText("SMS · LMS · MMS 수신을 실시간으로 확인하고 있습니다.")
             .setPriority(NotificationCompat.PRIORITY_MIN)
+            .setVisibility(NotificationCompat.VISIBILITY_SECRET)
             .setOngoing(true)
             .setSilent(true)
             .setContentIntent(pendingIntent)
@@ -108,6 +110,7 @@ class SmsMonitorService : Service() {
 
     private fun ensureMonitorChannel() {
         val manager = getSystemService(NotificationManager::class.java) ?: return
+        runCatching { manager.deleteNotificationChannel(LEGACY_CHANNEL_MONITOR) }
         if (manager.getNotificationChannel(CHANNEL_MONITOR) != null) return
         val channel = NotificationChannel(
             CHANNEL_MONITOR,
@@ -115,6 +118,7 @@ class SmsMonitorService : Service() {
             NotificationManager.IMPORTANCE_MIN
         ).apply {
             description = "백그라운드에서 SMS 및 LMS(장문) 문자를 놓치지 않고 감지하기 위한 상시 상태 표시입니다."
+            lockscreenVisibility = Notification.VISIBILITY_SECRET
             setShowBadge(false)
         }
         manager.createNotificationChannel(channel)
@@ -206,12 +210,20 @@ class SmsMonitorService : Service() {
                 val addrIdx = cursor.getColumnIndex("address")
                 val bodyIdx = cursor.getColumnIndex("body")
                 val subIdx = cursor.getColumnIndex("sub_id")
+                val simIdx = cursor.getColumnIndex("sim_id")
 
                 while (cursor.moveToNext()) {
                     val id = if (idIdx >= 0) cursor.getLong(idIdx) else continue
                     val sender = if (addrIdx >= 0) cursor.getString(addrIdx).orEmpty() else ""
                     val body = if (bodyIdx >= 0) cursor.getString(bodyIdx).orEmpty() else ""
-                    val subId = if (subIdx >= 0) cursor.getInt(subIdx) else ForwardRuleEntity.SUBSCRIPTION_AUTO
+                    val rawSub = if (subIdx >= 0) cursor.getInt(subIdx) else ForwardRuleEntity.SUBSCRIPTION_AUTO
+                    val subId = if (normalizeSubId(rawSub) != ForwardRuleEntity.SUBSCRIPTION_AUTO) {
+                        rawSub
+                    } else if (simIdx >= 0) {
+                        cursor.getInt(simIdx)
+                    } else {
+                        ForwardRuleEntity.SUBSCRIPTION_AUTO
+                    }
 
                     repo.setLastProcessedSmsId(id)
                     if (body.isNotBlank()) {
@@ -243,10 +255,18 @@ class SmsMonitorService : Service() {
             )?.use { cursor ->
                 val idIdx = cursor.getColumnIndex("_id")
                 val subIdx = cursor.getColumnIndex("sub_id")
+                val simIdx = cursor.getColumnIndex("sim_id")
 
                 while (cursor.moveToNext()) {
                     val mmsId = if (idIdx >= 0) cursor.getLong(idIdx) else continue
-                    val subId = if (subIdx >= 0) cursor.getInt(subIdx) else ForwardRuleEntity.SUBSCRIPTION_AUTO
+                    val rawSub = if (subIdx >= 0) cursor.getInt(subIdx) else ForwardRuleEntity.SUBSCRIPTION_AUTO
+                    val subId = if (normalizeSubId(rawSub) != ForwardRuleEntity.SUBSCRIPTION_AUTO) {
+                        rawSub
+                    } else if (simIdx >= 0) {
+                        cursor.getInt(simIdx)
+                    } else {
+                        ForwardRuleEntity.SUBSCRIPTION_AUTO
+                    }
 
                     val sender = readMmsSender(mmsId)
                     val (body, hasAnyParts) = readMmsTextBody(mmsId)
@@ -357,7 +377,8 @@ class SmsMonitorService : Service() {
     }
 
     companion object {
-        private const val CHANNEL_MONITOR = "sms_monitor_service"
+        private const val LEGACY_CHANNEL_MONITOR = "sms_monitor_service"
+        private const val CHANNEL_MONITOR = "sms_monitor_service_secret"
         private const val NOTIFICATION_ID = 40001
         private const val ACTION_STOP = "com.tosssms.app.ACTION_STOP_MONITOR"
 

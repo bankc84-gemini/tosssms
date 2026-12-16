@@ -35,9 +35,11 @@ class SmsSentReceiver : BroadcastReceiver() {
                     errorCode = errorCode,
                     errorMessage = errorMessage
                 )
-                if (updated != null && updated.status == ForwardStatus.FAILED) {
-                    if (app.container.repository.isNotifyOnFailure()) {
+                if (updated != null) {
+                    if (updated.status == ForwardStatus.FAILED && app.container.repository.isNotifyOnFailure()) {
                         app.container.notificationHelper.showFailureNotification(updated)
+                    } else if (updated.status == ForwardStatus.SUCCESS && app.container.repository.isNotifyOnSuccess()) {
+                        app.container.notificationHelper.showSuccessNotification(updated)
                     }
                 }
             } finally {

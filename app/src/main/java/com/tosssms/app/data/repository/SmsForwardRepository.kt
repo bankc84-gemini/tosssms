@@ -16,12 +16,16 @@ class SmsForwardRepository(
 ) {
     val masterEnabled: StateFlow<Boolean> = preferences.masterEnabled
     val notifyOnFailure: StateFlow<Boolean> = preferences.notifyOnFailure
+    val notifyOnSuccess: StateFlow<Boolean> = preferences.notifyOnSuccess
 
     fun isMasterEnabled(): Boolean = preferences.isMasterEnabled()
     fun setMasterEnabled(enabled: Boolean) = preferences.setMasterEnabled(enabled)
 
     fun isNotifyOnFailure(): Boolean = preferences.isNotifyOnFailure()
     fun setNotifyOnFailure(enabled: Boolean) = preferences.setNotifyOnFailure(enabled)
+
+    fun isNotifyOnSuccess(): Boolean = preferences.isNotifyOnSuccess()
+    fun setNotifyOnSuccess(enabled: Boolean) = preferences.setNotifyOnSuccess(enabled)
 
     fun getLastProcessedSmsId(): Long = preferences.getLastProcessedSmsId()
     fun setLastProcessedSmsId(id: Long) = preferences.setLastProcessedSmsId(id)

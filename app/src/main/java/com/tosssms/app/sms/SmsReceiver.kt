@@ -30,7 +30,7 @@ class SmsReceiver : BroadcastReceiver() {
             groupedBodies.getOrPut(sender) { StringBuilder() }.append(bodyPart)
         }
 
-        val subscriptionId = extractSubscriptionId(intent)
+        val subscriptionId = extractSubscriptionId(context, intent)
         val app = context.applicationContext as? TossSmsApplication ?: return
         val pendingResult = goAsync()
 
@@ -50,7 +50,7 @@ class SmsReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun extractSubscriptionId(intent: Intent): Int {
+    private fun extractSubscriptionId(context: Context, intent: Intent): Int {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val subFromExtra = intent.getIntExtra(
                 SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX,
@@ -61,11 +61,30 @@ class SmsReceiver : BroadcastReceiver() {
             }
         }
         val legacySub = intent.getIntExtra("subscription", SubscriptionManager.INVALID_SUBSCRIPTION_ID)
-        return if (isValidSubId(legacySub)) {
-            legacySub
-        } else {
-            ForwardRuleEntity.SUBSCRIPTION_AUTO
+        if (isValidSubId(legacySub)) {
+            return legacySub
         }
+        val subIdExtra = intent.getIntExtra("sub_id", SubscriptionManager.INVALID_SUBSCRIPTION_ID)
+        if (isValidSubId(subIdExtra)) {
+            return subIdExtra
+        }
+        val slotIndex = intent.getIntExtra("slot", -1)
+            .takeIf { it >= 0 }
+            ?: intent.getIntExtra("android.telephony.extra.SLOT_INDEX", -1)
+        if (slotIndex >= 0) {
+            val resolved = resolveSubIdFromSlot(context, slotIndex)
+            if (isValidSubId(resolved)) return resolved
+        }
+        return ForwardRuleEntity.SUBSCRIPTION_AUTO
+    }
+
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun resolveSubIdFromSlot(context: Context, slotIndex: Int): Int {
+        return runCatching {
+            val manager = context.getSystemService(SubscriptionManager::class.java)
+            manager?.getActiveSubscriptionInfoForSimSlotIndex(slotIndex)?.subscriptionId
+                ?: SubscriptionManager.INVALID_SUBSCRIPTION_ID
+        }.getOrDefault(SubscriptionManager.INVALID_SUBSCRIPTION_ID)
     }
 
     private fun isValidSubId(subId: Int): Boolean {

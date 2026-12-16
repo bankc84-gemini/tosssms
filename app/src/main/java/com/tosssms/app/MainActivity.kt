@@ -8,22 +8,29 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Rule
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +44,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tosssms.app.ui.HistoryFilter
 import com.tosssms.app.ui.HistoryScreen
 import com.tosssms.app.ui.HomeScreen
 import com.tosssms.app.ui.MainTab
@@ -75,14 +83,19 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleNavigationIntent(intent: Intent?) {
-        if (intent?.getStringExtra(EXTRA_OPEN_TAB) == TAB_FAILURES) {
-            viewModel.openFailureHistory()
+        when (intent?.getStringExtra(EXTRA_OPEN_TAB)) {
+            TAB_FAILURES -> viewModel.openFailureHistory()
+            TAB_HISTORY -> {
+                viewModel.selectHistoryFilter(HistoryFilter.ALL)
+                viewModel.selectTab(MainTab.HISTORY)
+            }
         }
     }
 
     companion object {
         const val EXTRA_OPEN_TAB = "extra_open_tab"
         const val TAB_FAILURES = "failures"
+        const val TAB_HISTORY = "history"
     }
 }
 
@@ -107,7 +120,6 @@ private fun TossSmsRootScreen(viewModel: MainViewModel) {
         viewModel.refreshEnvironment(context)
     }
 
-    // 앱이 포그라운드로 돌아올 때마다 권한, 감시 서비스, SIM 상태를 최신화
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -125,45 +137,79 @@ private fun TossSmsRootScreen(viewModel: MainViewModel) {
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            CenterAlignedTopAppBar(
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground
+                ),
                 title = {
                     Text(
-                        text = "TossSMS 전달기",
-                        fontWeight = FontWeight.Bold
+                        text = "TossSMS",
+                        fontWeight = FontWeight.ExtraBold
                     )
+                },
+                actions = {
+                    IconButton(
+                        onClick = {
+                            context.startActivity(PermissionHelper.createAppSettingsIntent(context))
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "앱 설정"
+                        )
+                    }
                 }
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
-            NavigationBar {
-                MainTab.entries.forEach { tab ->
-                    val icon = when (tab) {
-                        MainTab.HOME -> Icons.Default.Home
-                        MainTab.RULES -> Icons.AutoMirrored.Filled.Rule
-                        MainTab.HISTORY -> Icons.Default.History
-                    }
-                    NavigationBarItem(
-                        selected = uiState.selectedTab == tab,
-                        onClick = { viewModel.selectTab(tab) },
-                        icon = {
-                            if (tab == MainTab.HISTORY && uiState.totalFailureCount > 0) {
-                                BadgedBox(
-                                    badge = {
-                                        Badge(containerColor = StatusColors.Failed) {
-                                            Text("${uiState.totalFailureCount}")
+            Column {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ) {
+                    MainTab.entries.forEach { tab ->
+                        val icon = when (tab) {
+                            MainTab.HOME -> Icons.Default.Home
+                            MainTab.RULES -> Icons.AutoMirrored.Filled.CompareArrows
+                            MainTab.HISTORY -> Icons.Default.History
+                        }
+                        NavigationBarItem(
+                            selected = uiState.selectedTab == tab,
+                            onClick = { viewModel.selectTab(tab) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                selectedTextColor = MaterialTheme.colorScheme.onBackground,
+                                indicatorColor = MaterialTheme.colorScheme.primary,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            ),
+                            icon = {
+                                if (tab == MainTab.HISTORY && uiState.totalFailureCount > 0) {
+                                    BadgedBox(
+                                        badge = {
+                                            Badge(containerColor = StatusColors.Failed) {
+                                                Text("${uiState.totalFailureCount}")
+                                            }
                                         }
+                                    ) {
+                                        Icon(icon, contentDescription = tab.title)
                                     }
-                                ) {
+                                } else {
                                     Icon(icon, contentDescription = tab.title)
                                 }
-                            } else {
-                                Icon(icon, contentDescription = tab.title)
+                            },
+                            label = {
+                                Text(
+                                    text = tab.title,
+                                    fontWeight = if (uiState.selectedTab == tab) FontWeight.Bold else FontWeight.Medium
+                                )
                             }
-                        },
-                        label = { Text(tab.title) }
-                    )
+                        )
+                    }
                 }
             }
         }
@@ -173,6 +219,7 @@ private fun TossSmsRootScreen(viewModel: MainViewModel) {
                 uiState = uiState,
                 onToggleMaster = { enabled -> viewModel.setMasterEnabled(context, enabled) },
                 onToggleNotifyFailure = viewModel::setNotifyOnFailure,
+                onToggleNotifySuccess = viewModel::setNotifyOnSuccess,
                 onRequestPermissions = {
                     permissionLauncher.launch(PermissionHelper.requiredRuntimePermissions())
                 },
@@ -195,6 +242,10 @@ private fun TossSmsRootScreen(viewModel: MainViewModel) {
                 },
                 onClearDiagnostics = viewModel::clearDiagnostics,
                 onOpenRules = { viewModel.selectTab(MainTab.RULES) },
+                onOpenHistory = {
+                    viewModel.selectHistoryFilter(HistoryFilter.ALL)
+                    viewModel.selectTab(MainTab.HISTORY)
+                },
                 onOpenFailures = viewModel::openFailureHistory,
                 modifier = Modifier.padding(innerPadding)
             )

@@ -1,5 +1,7 @@
 package com.tosssms.app.ui
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Rule
@@ -24,11 +27,11 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.SimCard
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -38,6 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -75,9 +79,14 @@ fun RulesScreen(
     var deletingRule by remember { mutableStateOf<ForwardRuleEntity?>(null) }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
             FloatingActionButton(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
                 onClick = {
                     editingRule = ForwardRuleEntity(
                         name = "",
@@ -142,7 +151,7 @@ fun RulesScreen(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "우측 하단 + 버튼을 눌러 전달할 번호와 필터 조건을 설정하세요.",
+                        text = "우측 하단 + 버튼을 눌러 전달할 번호, 필터 조건, 수신/발신 SIM을 설정하세요.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -161,11 +170,12 @@ fun RulesScreen(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 88.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(rules, key = { it.id }) { rule ->
                         RuleCard(
                             rule = rule,
+                            activeSims = activeSims,
                             onToggle = { onToggleRule(rule.id, it) },
                             onEdit = { editingRule = rule },
                             onDuplicate = { onDuplicateRule(rule) },
@@ -192,6 +202,7 @@ fun RulesScreen(
     if (showTestDialog) {
         RuleTestDialog(
             rules = rules,
+            activeSims = activeSims,
             onDismiss = { showTestDialog = false }
         )
     }
@@ -223,22 +234,37 @@ fun RulesScreen(
 @Composable
 private fun RuleCard(
     rule: ForwardRuleEntity,
+    activeSims: List<SimSlotInfo>,
     onToggle: (Boolean) -> Unit,
     onEdit: () -> Unit,
     onDuplicate: () -> Unit,
     onDelete: () -> Unit
 ) {
     val targets = remember(rule.targetNumbers) { FilterEngine.parseTargetNumbers(rule.targetNumbers) }
+    val simRoutingText = remember(rule.incomingSubscriptionId, rule.subscriptionId, activeSims) {
+        val inLabel = if (rule.incomingSubscriptionId == ForwardRuleEntity.SUBSCRIPTION_AUTO) {
+            "전체 SIM 수신"
+        } else {
+            val found = activeSims.firstOrNull { it.subscriptionId == rule.incomingSubscriptionId }
+            (found?.displayName ?: "SIM(${rule.incomingSubscriptionId})") + " 수신"
+        }
+        val outLabel = if (rule.subscriptionId == ForwardRuleEntity.SUBSCRIPTION_AUTO) {
+            "수신 SIM 발신"
+        } else {
+            val found = activeSims.firstOrNull { it.subscriptionId == rule.subscriptionId }
+            (found?.displayName ?: "SIM(${rule.subscriptionId})") + " 발신"
+        }
+        "$inLabel → $outLabel"
+    }
 
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = if (rule.enabled) {
-                MaterialTheme.colorScheme.surface
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-            }
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = if (rule.enabled) {
+            MaterialTheme.colorScheme.surface
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+        },
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -261,7 +287,8 @@ private fun RuleCard(
                     Text(
                         text = "전달 대상: ${targets.joinToString(", ").ifEmpty { "(미지정)" }}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = StatusColors.Success,
+                        fontWeight = FontWeight.Medium
                     )
                 }
                 Switch(
@@ -270,7 +297,29 @@ private fun RuleCard(
                 )
             }
 
-            HorizontalDivider()
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.SimCard,
+                        contentDescription = null,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Text(
+                        text = simRoutingText,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val senderSummary = when (rule.senderMatchType) {
@@ -289,7 +338,7 @@ private fun RuleCard(
                     Text(
                         text = "제외 키워드: ${rule.excludeKeywords}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
+                        color = StatusColors.Failed
                     )
                 }
                 if (rule.regexPattern.isNotBlank()) {
@@ -314,7 +363,7 @@ private fun RuleCard(
                     Icon(
                         Icons.Default.Delete,
                         contentDescription = "삭제",
-                        tint = MaterialTheme.colorScheme.error
+                        tint = StatusColors.Failed
                     )
                 }
             }
@@ -341,7 +390,8 @@ private fun RuleEditorDialog(
     var ignoreCase by remember { mutableStateOf(initialRule.ignoreCase) }
     var preventLoop by remember { mutableStateOf(initialRule.preventLoop) }
     var template by remember { mutableStateOf(initialRule.messageTemplate) }
-    var subscriptionId by remember { mutableIntStateOf(initialRule.subscriptionId) }
+    var incomingSubscriptionId by remember { mutableIntStateOf(initialRule.incomingSubscriptionId) }
+    var outgoingSubscriptionId by remember { mutableIntStateOf(initialRule.subscriptionId) }
 
     val parsedTargets = FilterEngine.parseTargetNumbers(targetNumbers)
     val regexValid = FilterEngine.isValidRegex(regexPattern)
@@ -353,6 +403,7 @@ private fun RuleEditorDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Card(
+            shape = RoundedCornerShape(20.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
@@ -374,7 +425,7 @@ private fun RuleEditorDialog(
                     value = name,
                     onValueChange = { name = it },
                     label = { Text("규칙 이름 *") },
-                    placeholder = { Text("예: 카드 결제 / 인증번호 전달") },
+                    placeholder = { Text("예: SIM1 수신 → SIM2 전달") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -387,6 +438,57 @@ private fun RuleEditorDialog(
                     isError = targetNumbers.isNotBlank() && parsedTargets.isEmpty(),
                     modifier = Modifier.fillMaxWidth()
                 )
+
+                // 듀얼 SIM 수신 / 발신 라우팅 설정
+                Text(
+                    text = "수신 SIM 필터 (어느 번호로 들어온 문자를 받을지)",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+                if (activeSims.isEmpty()) {
+                    Text(
+                        text = "활성 SIM이 감지되지 않았습니다. 홈 > 필수 권한 요청(전화/SIM 상태)을 허용하면 SIM 1 / SIM 2를 고를 수 있습니다.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = incomingSubscriptionId == ForwardRuleEntity.SUBSCRIPTION_AUTO,
+                            onClick = { incomingSubscriptionId = ForwardRuleEntity.SUBSCRIPTION_AUTO },
+                            label = { Text("모든 SIM 수신") }
+                        )
+                        activeSims.forEach { sim ->
+                            val carrierSuffix = sim.carrierName.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
+                            FilterChip(
+                                selected = incomingSubscriptionId == sim.subscriptionId,
+                                onClick = { incomingSubscriptionId = sim.subscriptionId },
+                                label = { Text("${sim.displayName}$carrierSuffix") }
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = "발신 SIM 선택 (어느 SIM으로 전달 문자를 보낼지)",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = outgoingSubscriptionId == ForwardRuleEntity.SUBSCRIPTION_AUTO,
+                            onClick = { outgoingSubscriptionId = ForwardRuleEntity.SUBSCRIPTION_AUTO },
+                            label = { Text("수신된 SIM 따라가기") }
+                        )
+                        activeSims.forEach { sim ->
+                            val carrierSuffix = sim.carrierName.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
+                            FilterChip(
+                                selected = outgoingSubscriptionId == sim.subscriptionId,
+                                onClick = { outgoingSubscriptionId = sim.subscriptionId },
+                                label = { Text("${sim.displayName}$carrierSuffix") }
+                            )
+                        }
+                    }
+                }
 
                 Text(
                     text = "발신자 번호 조건",
@@ -483,28 +585,6 @@ private fun RuleEditorDialog(
                     Switch(checked = preventLoop, onCheckedChange = { preventLoop = it })
                 }
 
-                if (activeSims.size > 1) {
-                    Text(
-                        text = "발신 SIM 선택 (듀얼 SIM)",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
-                            selected = subscriptionId == ForwardRuleEntity.SUBSCRIPTION_AUTO,
-                            onClick = { subscriptionId = ForwardRuleEntity.SUBSCRIPTION_AUTO },
-                            label = { Text("수신된 SIM 따라가기") }
-                        )
-                        activeSims.forEach { sim ->
-                            FilterChip(
-                                selected = subscriptionId == sim.subscriptionId,
-                                onClick = { subscriptionId = sim.subscriptionId },
-                                label = { Text("${sim.displayName} (${sim.carrierName})") }
-                            )
-                        }
-                    }
-                }
-
                 OutlinedTextField(
                     value = template,
                     onValueChange = { template = it },
@@ -545,7 +625,8 @@ private fun RuleEditorDialog(
                                     ignoreCase = ignoreCase,
                                     preventLoop = preventLoop,
                                     messageTemplate = template.ifBlank { ForwardRuleEntity.DEFAULT_TEMPLATE },
-                                    subscriptionId = subscriptionId
+                                    incomingSubscriptionId = incomingSubscriptionId,
+                                    subscriptionId = outgoingSubscriptionId
                                 )
                             )
                         }
@@ -558,16 +639,22 @@ private fun RuleEditorDialog(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RuleTestDialog(
     rules: List<ForwardRuleEntity>,
+    activeSims: List<SimSlotInfo>,
     onDismiss: () -> Unit
 ) {
     var testSender by remember { mutableStateOf("1588-1688") }
     var testBody by remember { mutableStateOf("[Web발신] 인증번호는 [482910] 입니다.") }
-    val results = remember(rules, testSender, testBody) {
+    var testIncomingSubId by remember {
+        mutableIntStateOf(activeSims.firstOrNull()?.subscriptionId ?: ForwardRuleEntity.SUBSCRIPTION_AUTO)
+    }
+
+    val results = remember(rules, testSender, testBody, testIncomingSubId) {
         rules.map { rule ->
-            FilterEngine.evaluateSingleRule(rule, testSender, testBody)
+            FilterEngine.evaluateSingleRule(rule, testSender, testBody, testIncomingSubId)
         }
     }
 
@@ -579,6 +666,24 @@ private fun RuleTestDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                if (activeSims.isNotEmpty()) {
+                    Text("가상 수신 SIM", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(
+                            selected = testIncomingSubId == ForwardRuleEntity.SUBSCRIPTION_AUTO,
+                            onClick = { testIncomingSubId = ForwardRuleEntity.SUBSCRIPTION_AUTO },
+                            label = { Text("미지정") }
+                        )
+                        activeSims.forEach { sim ->
+                            FilterChip(
+                                selected = testIncomingSubId == sim.subscriptionId,
+                                onClick = { testIncomingSubId = sim.subscriptionId },
+                                label = { Text(sim.displayName) }
+                            )
+                        }
+                    }
+                }
+
                 OutlinedTextField(
                     value = testSender,
                     onValueChange = { testSender = it },
@@ -620,7 +725,7 @@ private fun RuleTestDialog(
                             Text(
                                 text = "전달 예시:\n${detail.formattedMessage}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = StatusColors.Success
                             )
                         }
                     }

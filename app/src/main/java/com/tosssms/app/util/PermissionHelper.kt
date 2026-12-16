@@ -76,14 +76,23 @@ object PermissionHelper {
         if (!isGranted(context, Manifest.permission.READ_PHONE_STATE)) return emptyList()
         val subManager = context.getSystemService(SubscriptionManager::class.java) ?: return emptyList()
         val activeList = runCatching { subManager.activeSubscriptionInfoList }.getOrNull() ?: return emptyList()
-        return activeList.map { info ->
-            SimSlotInfo(
-                subscriptionId = info.subscriptionId,
-                displayName = info.displayName?.toString().orEmpty().ifBlank { "SIM ${info.simSlotIndex + 1}" },
-                carrierName = info.carrierName?.toString().orEmpty(),
-                slotIndex = info.simSlotIndex
-            )
-        }
+        return activeList
+            .sortedBy { it.simSlotIndex }
+            .map { info ->
+                val rawName = info.displayName?.toString().orEmpty().trim()
+                val slotPrefix = "SIM ${info.simSlotIndex + 1}"
+                val label = if (rawName.isNotEmpty() && !rawName.equals(slotPrefix, ignoreCase = true)) {
+                    "$slotPrefix · $rawName"
+                } else {
+                    slotPrefix
+                }
+                SimSlotInfo(
+                    subscriptionId = info.subscriptionId,
+                    displayName = label,
+                    carrierName = info.carrierName?.toString().orEmpty(),
+                    slotIndex = info.simSlotIndex
+                )
+            }
     }
 
     fun createAppSettingsIntent(context: Context): Intent {

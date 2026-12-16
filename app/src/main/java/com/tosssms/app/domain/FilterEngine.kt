@@ -74,12 +74,13 @@ object FilterEngine {
     fun evaluateRules(
         rules: List<ForwardRuleEntity>,
         sender: String,
-        body: String
+        body: String,
+        incomingSubscriptionId: Int = ForwardRuleEntity.SUBSCRIPTION_AUTO
     ): List<MatchedForwardTask> {
         return rules
             .filter { it.enabled }
             .mapNotNull { rule ->
-                val detail = evaluateSingleRule(rule, sender, body)
+                val detail = evaluateSingleRule(rule, sender, body, incomingSubscriptionId)
                 if (detail.matched && detail.formattedMessage != null) {
                     MatchedForwardTask(
                         rule = rule,
@@ -95,8 +96,15 @@ object FilterEngine {
     fun evaluateSingleRule(
         rule: ForwardRuleEntity,
         sender: String,
-        body: String
+        body: String,
+        incomingSubscriptionId: Int = ForwardRuleEntity.SUBSCRIPTION_AUTO
     ): RuleEvaluationDetail {
+        if (rule.incomingSubscriptionId != ForwardRuleEntity.SUBSCRIPTION_AUTO &&
+            incomingSubscriptionId != rule.incomingSubscriptionId
+        ) {
+            return RuleEvaluationDetail(rule, false, "수신 SIM 조건과 일치하지 않습니다.")
+        }
+
         val targets = parseTargetNumbers(rule.targetNumbers)
         if (targets.isEmpty()) {
             return RuleEvaluationDetail(rule, false, "전달 대상 번호가 비어 있습니다.")

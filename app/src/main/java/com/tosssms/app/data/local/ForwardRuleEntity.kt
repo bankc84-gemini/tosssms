@@ -24,6 +24,7 @@ data class ForwardRuleEntity(
     val ignoreCase: Boolean = true,
     val messageTemplate: String = DEFAULT_TEMPLATE,
     val preventLoop: Boolean = true,
+    val incomingSubscriptionId: Int = SUBSCRIPTION_AUTO,
     val subscriptionId: Int = SUBSCRIPTION_AUTO,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()

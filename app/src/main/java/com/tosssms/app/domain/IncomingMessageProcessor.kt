@@ -75,7 +75,7 @@ class IncomingMessageProcessor(
         }
 
         val details = activeRules.map { rule ->
-            FilterEngine.evaluateSingleRule(rule, cleanSender, cleanBody)
+            FilterEngine.evaluateSingleRule(rule, cleanSender, cleanBody, subscriptionId)
         }
         val matchedDetails = details.filter { it.matched && it.formattedMessage != null }
 

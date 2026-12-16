@@ -19,6 +19,9 @@ class AppPreferences(context: Context) {
     private val _notifyOnFailure = MutableStateFlow(prefs.getBoolean(KEY_NOTIFY_ON_FAILURE, true))
     val notifyOnFailure: StateFlow<Boolean> = _notifyOnFailure.asStateFlow()
 
+    private val _notifyOnSuccess = MutableStateFlow(prefs.getBoolean(KEY_NOTIFY_ON_SUCCESS, true))
+    val notifyOnSuccess: StateFlow<Boolean> = _notifyOnSuccess.asStateFlow()
+
     fun isMasterEnabled(): Boolean = prefs.getBoolean(KEY_MASTER_ENABLED, true)
 
     fun setMasterEnabled(enabled: Boolean) {
@@ -31,6 +34,13 @@ class AppPreferences(context: Context) {
     fun setNotifyOnFailure(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_NOTIFY_ON_FAILURE, enabled).apply()
         _notifyOnFailure.value = enabled
+    }
+
+    fun isNotifyOnSuccess(): Boolean = prefs.getBoolean(KEY_NOTIFY_ON_SUCCESS, true)
+
+    fun setNotifyOnSuccess(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NOTIFY_ON_SUCCESS, enabled).apply()
+        _notifyOnSuccess.value = enabled
     }
 
     fun getLastProcessedSmsId(): Long = prefs.getLong(KEY_LAST_SMS_ID, -1L)
@@ -49,6 +59,7 @@ class AppPreferences(context: Context) {
         private const val PREFS_NAME = "tosssms_prefs"
         private const val KEY_MASTER_ENABLED = "master_enabled"
         private const val KEY_NOTIFY_ON_FAILURE = "notify_on_failure"
+        private const val KEY_NOTIFY_ON_SUCCESS = "notify_on_success"
         private const val KEY_LAST_SMS_ID = "last_processed_sms_id"
         private const val KEY_LAST_MMS_ID = "last_processed_mms_id"
     }

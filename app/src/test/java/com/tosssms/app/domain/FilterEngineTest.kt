@@ -134,4 +134,20 @@ class FilterEngineTest {
         assertEquals(1, tasks.size)
         assertEquals("[인증전달] 1588-1234: 123456", tasks.first().formattedMessage)
     }
+
+    @Test
+    fun `incomingSubscriptionId filters dual SIM messages accurately`() {
+        val sim1ToSim2Rule = baseRule(id = 10, name = "SIM1->SIM2").copy(
+            incomingSubscriptionId = 1,
+            subscriptionId = 2
+        )
+        val anySimRule = baseRule(id = 11, name = "All SIM").copy(
+            incomingSubscriptionId = ForwardRuleEntity.SUBSCRIPTION_AUTO
+        )
+
+        assertTrue(FilterEngine.evaluateSingleRule(sim1ToSim2Rule, "010-1111-2222", "hello", incomingSubscriptionId = 1).matched)
+        assertFalse(FilterEngine.evaluateSingleRule(sim1ToSim2Rule, "010-1111-2222", "hello", incomingSubscriptionId = 2).matched)
+        assertFalse(FilterEngine.evaluateSingleRule(sim1ToSim2Rule, "010-1111-2222", "hello", incomingSubscriptionId = -1).matched)
+        assertTrue(FilterEngine.evaluateSingleRule(anySimRule, "010-1111-2222", "hello", incomingSubscriptionId = 2).matched)
+    }
 }
