@@ -5,6 +5,7 @@ import com.tosssms.app.data.local.ForwardLogEntity
 import com.tosssms.app.data.local.ForwardRuleDao
 import com.tosssms.app.data.local.ForwardRuleEntity
 import com.tosssms.app.data.model.ForwardStatus
+import com.tosssms.app.data.model.ThemeMode
 import com.tosssms.app.data.preferences.AppPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +18,7 @@ class SmsForwardRepository(
     val masterEnabled: StateFlow<Boolean> = preferences.masterEnabled
     val notifyOnFailure: StateFlow<Boolean> = preferences.notifyOnFailure
     val notifyOnSuccess: StateFlow<Boolean> = preferences.notifyOnSuccess
+    val themeMode: StateFlow<ThemeMode> = preferences.themeMode
 
     fun isMasterEnabled(): Boolean = preferences.isMasterEnabled()
     fun setMasterEnabled(enabled: Boolean) = preferences.setMasterEnabled(enabled)
@@ -26,6 +28,8 @@ class SmsForwardRepository(
 
     fun isNotifyOnSuccess(): Boolean = preferences.isNotifyOnSuccess()
     fun setNotifyOnSuccess(enabled: Boolean) = preferences.setNotifyOnSuccess(enabled)
+
+    fun setThemeMode(mode: ThemeMode) = preferences.setThemeMode(mode)
 
     fun getLastProcessedSmsId(): Long = preferences.getLastProcessedSmsId()
     fun setLastProcessedSmsId(id: Long) = preferences.setLastProcessedSmsId(id)

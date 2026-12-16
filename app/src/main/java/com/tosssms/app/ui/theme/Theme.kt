@@ -6,6 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import com.tosssms.app.data.model.ThemeMode
 
 /**
  * Design 4: Bento Grid Pro Utility Dashboard 컬러 시스템.
@@ -101,10 +102,20 @@ object StatusColors {
 }
 
 @Composable
+fun resolveIsDarkTheme(themeMode: ThemeMode): Boolean {
+    return when (themeMode) {
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    }
+}
+
+@Composable
 fun TossSmsTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    themeMode: ThemeMode = ThemeMode.LIGHT,
     content: @Composable () -> Unit
 ) {
+    val darkTheme = resolveIsDarkTheme(themeMode)
     val colorScheme = if (darkTheme) BentoDarkColors else BentoLightColors
 
     MaterialTheme(

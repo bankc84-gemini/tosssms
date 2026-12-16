@@ -2,6 +2,7 @@ package com.tosssms.app.data.preferences
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.tosssms.app.data.model.ThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,6 +22,9 @@ class AppPreferences(context: Context) {
 
     private val _notifyOnSuccess = MutableStateFlow(prefs.getBoolean(KEY_NOTIFY_ON_SUCCESS, true))
     val notifyOnSuccess: StateFlow<Boolean> = _notifyOnSuccess.asStateFlow()
+
+    private val _themeMode = MutableStateFlow(readThemeMode())
+    val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
     fun isMasterEnabled(): Boolean = prefs.getBoolean(KEY_MASTER_ENABLED, true)
 
@@ -43,6 +47,19 @@ class AppPreferences(context: Context) {
         _notifyOnSuccess.value = enabled
     }
 
+    fun getThemeMode(): ThemeMode = readThemeMode()
+
+    fun setThemeMode(mode: ThemeMode) {
+        prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
+        _themeMode.value = mode
+    }
+
+    private fun readThemeMode(): ThemeMode {
+        val raw = prefs.getString(KEY_THEME_MODE, ThemeMode.LIGHT.name)
+        return runCatching { ThemeMode.valueOf(raw ?: ThemeMode.LIGHT.name) }
+            .getOrDefault(ThemeMode.LIGHT)
+    }
+
     fun getLastProcessedSmsId(): Long = prefs.getLong(KEY_LAST_SMS_ID, -1L)
 
     fun setLastProcessedSmsId(id: Long) {
@@ -60,6 +77,7 @@ class AppPreferences(context: Context) {
         private const val KEY_MASTER_ENABLED = "master_enabled"
         private const val KEY_NOTIFY_ON_FAILURE = "notify_on_failure"
         private const val KEY_NOTIFY_ON_SUCCESS = "notify_on_success"
+        private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_LAST_SMS_ID = "last_processed_sms_id"
         private const val KEY_LAST_MMS_ID = "last_processed_mms_id"
     }

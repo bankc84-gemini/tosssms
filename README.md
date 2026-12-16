@@ -1,4 +1,4 @@
-# TossSMS 전달기 (`v0.2.0`)
+# TossSMS 전달기 (`v0.3.0`)
 
 갤럭시 S26(Android / One UI) 환경에서 **수신된 SMS · LMS · MMS · RCS(채팅+) 메시지를 사용자가 지정한 필터 조건 및 듀얼 SIM 규칙에 맞춰 특정 전화번호로 자동 전달**하고, **전체 전달 내역과 실패 내역을 분리해 관리·재전송**할 수 있는 Android 앱입니다.
 
@@ -11,7 +11,12 @@
 3. **SMS · LMS · 기타 메시지 대응**: 단문(SMS), 장문(LMS), MMS 텍스트, RCS(채팅+) 지원
 4. **알림 설정**: 잠금화면 감시 알림 비표시, 전달 완료 시 상단바 알림, 실패 시 즉시 푸시 알림
 5. **전달 내역 및 실패 관리**: 전체·성공·실패 분리 조회, 검색, CSV 내보내기, 실패 사유 확인 및 재전송
-6. **UI 디자인**: Design 4 **Bento Grid Pro Utility Dashboard** 적용 (`v0.2.0`)
+6. **UI 디자인 & 테마 설정 (`v0.3.0`)**:
+   - Design 4 **Bento Grid Pro Utility Dashboard** (Warm Sand 라이트 기본 고정)
+   - 우측 상단 ⚙ 설정에서 **화면 테마(`라이트` / `블랙` / `시스템 모드 따라가기`)** 직접 선택
+   - 슬림한 상단 ON/OFF 바 & 요약 지표 바 (실패 발생 시 자동 강조·펼침)
+   - 권한·감시 채널 카드 정상 시 기본 접힘
+   - 하위 탭(`필터 규칙` / `전달 내역`)에서 뒤로가기 시 앱 종료 대신 홈으로 복귀
 
 ---
 
@@ -23,24 +28,22 @@
   - `BroadcastReceiver` (`SMS_RECEIVED`)
   - `ForegroundService` (`foregroundServiceType="remoteMessaging"`) + `ContentObserver` (`content://sms`, `content://mms`)
   - `NotificationListenerService` (RCS / 채팅+ 보조 감지)
+- **UI 프로토타입**: [`docs/ui-prototype/index.html`](docs/ui-prototype/index.html)
 - **빌드 환경**: Gradle `9.3.1`, Android Gradle Plugin `9.1.0`, `compileSdk = 36`, `targetSdk = 36`, `minSdk = 28`
-- **패키지 / 버전**: `com.tosssms.app` / `versionCode = 4`, `versionName = "0.2.0"`
+- **패키지 / 버전**: `com.tosssms.app` / `versionCode = 5`, `versionName = "0.3.0"`
 
 ---
 
 ## 3. 버전별 주요 구현 및 변경 이력
 
-### `v0.2.0` (Design 4 UI 리뉴얼 & 듀얼 SIM + 알림 개선)
-1. **Bento Grid Pro UI 리뉴얼**:
-   - 따뜻한 샌드(`#F7F5F0`) 배경, 딥 차콜(`#1C1917`) 마스터 카드, 민트/테라코타/버터 3분할 Bento 지표 타일, 알약형 필터 칩, 헤어라인 보더 에디토리얼 로그 카드 적용
-2. **듀얼 SIM 수신 + 발신 선택 (`SIM 1 수신 → SIM 2 발신` 지원)**:
-   - `ForwardRuleEntity`에 `incomingSubscriptionId` 추가 (`AppDatabase` v2 `MIGRATION_1_2` 적용으로 기존 규칙 보존)
-   - `FilterEngine`: `incomingSubscriptionId` 조건 매칭 추가
-   - `SmsReceiver` / `SmsMonitorService`: `sub_id`, `sim_id`, `slot` 기반 수신 SIM 식별 강화
-   - `RulesScreen`: 규칙 편집기에 **수신 SIM 필터** + **발신 SIM 선택** UI 및 시뮬레이터 가상 수신 SIM 선택 추가
-3. **알림 개선**:
-   - `SmsMonitorService`: `VISIBILITY_SECRET` 적용으로 잠금화면 감시 알림 숨김
-   - `NotificationHelper` / `SmsSentReceiver`: 전달 완료 시 상단바 알림(`sms_forward_success`) 표시 및 홈 화면 토글 추가
+### `v0.3.0` (UI 프로토타입 반영, 테마 직접 설정, 뒤로가기 개선)
+- `ThemeMode` (`LIGHT` 기본값 / `DARK` / `SYSTEM`) 및 우측 상단 `⚙` 앱 설정 다이얼로그 추가
+- `MainActivity`에 `BackHandler` 및 상단 뒤로가기 버튼 적용 (탭 이동 후 뒤로가기 시 홈 복귀)
+- `HomeScreen` 상단 ON/OFF 바·지표 바 슬림화, 실패 발생 시 자동 강조 펼침 카드, 권한·듀얼 SIM 카드 기본 접힘 적용
+
+### `v0.2.0`
+- Design 4 Bento Grid Pro UI 적용 및 듀얼 SIM 수신(`incomingSubscriptionId`) + 발신 선택 지원 (`MIGRATION_1_2`)
+- 잠금화면 감시 알림 숨김(`VISIBILITY_SECRET`) 및 전달 완료 시 상단바 알림 추가
 
 ### `v0.1.2`
 - `SmsMonitorService` + `MessageNotificationListener` + `IncomingMessageProcessor` 구축 (SMS/LMS/MMS/RCS 다중 감지, 25초 중복 제거, 진단 로그)
@@ -67,14 +70,4 @@
   1. `buildCsvContent includes UTF-8 BOM, headers, and escaped values`
 
 ### APK 빌드 (`gradle assembleDebug`)
-- **출력 파일**: `D:\dev\tosssms\app\build\outputs\apk\debug\TossSMS-0.2.0-debug.apk` (`63,287,945` bytes)
-
----
-
-## 5. 갤럭시 S26 듀얼 SIM 설정 (`SIM 1 수신 → SIM 2 발신`)
-
-1. **홈** 탭에서 **`필수 권한 요청`**으로 `전화/SIM 상태(READ_PHONE_STATE)` 권한을 허용하면 상단 카드와 규칙 화면에 `SIM 1`, `SIM 2`가 표시됩니다.
-2. **필터 규칙** 탭에서 규칙 추가/수정 시:
-   - **수신 SIM 필터**: `SIM 1` 선택
-   - **발신 SIM 선택**: `SIM 2` 선택
-3. 저장하면 이후 `SIM 1`로 수신된 문자만 `SIM 2`를 통해 지정된 대상 번호로 전달됩니다.
+- **출력 파일**: `D:\dev\tosssms\app\build\outputs\apk\debug\TossSMS-0.3.0-debug.apk`

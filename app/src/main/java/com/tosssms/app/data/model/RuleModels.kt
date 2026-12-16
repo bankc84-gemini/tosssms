@@ -17,3 +17,9 @@ enum class ForwardStatus(val label: String) {
     SUCCESS("전달 성공"),
     FAILED("전달 실패")
 }
+
+enum class ThemeMode(val label: String) {
+    LIGHT("라이트"),
+    DARK("블랙"),
+    SYSTEM("시스템 모드 따라가기")
+}

@@ -8,6 +8,7 @@ import com.tosssms.app.AppContainer
 import com.tosssms.app.data.local.ForwardLogEntity
 import com.tosssms.app.data.local.ForwardRuleEntity
 import com.tosssms.app.data.model.ForwardStatus
+import com.tosssms.app.data.model.ThemeMode
 import com.tosssms.app.domain.DiagnosticEvent
 import com.tosssms.app.sms.SmsMonitorService
 import com.tosssms.app.util.PermissionHelper
@@ -37,6 +38,7 @@ data class MainUiState(
     val masterEnabled: Boolean = true,
     val notifyOnFailure: Boolean = true,
     val notifyOnSuccess: Boolean = true,
+    val themeMode: ThemeMode = ThemeMode.LIGHT,
     val monitorRunning: Boolean = false,
     val rules: List<ForwardRuleEntity> = emptyList(),
     val logs: List<ForwardLogEntity> = emptyList(),
@@ -120,9 +122,10 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     private val serviceAndDiagFlow = combine(
         SmsMonitorService.isRunning,
         processor.diagnostics,
-        repo.notifyOnSuccess
-    ) { running, diagnostics, notifySuccess ->
-        Triple(running, diagnostics, notifySuccess)
+        repo.notifyOnSuccess,
+        repo.themeMode
+    ) { running, diagnostics, notifySuccess, theme ->
+        ServiceDiagPrefs(running, diagnostics, notifySuccess, theme)
     }
 
     private val uiControlFlow = combine(
@@ -162,17 +165,18 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         val logs = values[3] as List<ForwardLogEntity>
         val counts = values[4] as CountsSnapshot
         @Suppress("UNCHECKED_CAST")
-        val serviceAndDiag = values[5] as Triple<Boolean, List<DiagnosticEvent>, Boolean>
+        val serviceAndDiag = values[5] as ServiceDiagPrefs
         val controls = values[6] as UiControlsSnapshot
 
         MainUiState(
             masterEnabled = master,
             notifyOnFailure = notifyFailure,
-            notifyOnSuccess = serviceAndDiag.third,
-            monitorRunning = serviceAndDiag.first,
+            notifyOnSuccess = serviceAndDiag.notifySuccess,
+            themeMode = serviceAndDiag.themeMode,
+            monitorRunning = serviceAndDiag.running,
             rules = rules,
             logs = logs,
-            diagnostics = serviceAndDiag.second,
+            diagnostics = serviceAndDiag.diagnostics,
             todaySuccessCount = counts.todaySuccess,
             todayFailureCount = counts.todayFailure,
             totalFailureCount = counts.totalFailure,
@@ -232,6 +236,10 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setNotifyOnSuccess(enabled: Boolean) {
         repo.setNotifyOnSuccess(enabled)
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        repo.setThemeMode(mode)
     }
 
     fun clearDiagnostics() {
@@ -329,6 +337,13 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         val todayFailure: Int,
         val totalFailure: Int,
         val unacknowledgedFailure: Int
+    )
+
+    private data class ServiceDiagPrefs(
+        val running: Boolean,
+        val diagnostics: List<DiagnosticEvent>,
+        val notifySuccess: Boolean,
+        val themeMode: ThemeMode
     )
 
     private data class UiControlsSnapshot(
